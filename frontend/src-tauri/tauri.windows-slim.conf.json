@@ -1,0 +1,31 @@
+{
+  "build": {
+    "beforeBuildCommand": "node node_modules/next/dist/bin/next build"
+  },
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "resources": {
+      "assets/campplus.onnx": "assets/campplus.onnx",
+      "assets/campplus.LICENSE": "assets/campplus.LICENSE",
+      "../../LICENSE.md": "SHENGJIAN-LICENSE.txt",
+      "templates": "templates",
+      "binaries/sherpa": ".",
+      "binaries/qwen-gpu-slim": "qwen-gpu",
+      "binaries/vc-redist": "."
+    },
+    "windows": {
+      "signCommand": null,
+      "nsis": {
+        "compression": "lzma",
+        "template": "nsis/installer.nsi",
+        "installMode": "currentUser",
+        "languages": [
+          "SimpChinese",
+          "English"
+        ],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

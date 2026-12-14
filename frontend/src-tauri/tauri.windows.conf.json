@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": {
+      "assets/campplus.onnx": "assets/campplus.onnx",
+      "assets/campplus.LICENSE": "assets/campplus.LICENSE",
+      "templates": "templates",
+      "binaries/sherpa": "."
+    }
+  }
+}

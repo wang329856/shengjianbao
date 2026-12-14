@@ -1,0 +1,45 @@
+{
+  "name": "敏捷迭代复盘",
+  "description": "整理迭代中的改进、保留做法和行动事项。",
+  "sections": [
+    {
+      "title": "迭代信息",
+      "instruction": "记录迭代名称、编号和日期范围。 未明确的信息不推断、不补造。",
+      "format": "string"
+    },
+    {
+      "title": "参与人员",
+      "instruction": "列出明确提到的参与者。 未明确的信息不推断、不补造。",
+      "format": "list"
+    },
+    {
+      "title": "开始尝试",
+      "instruction": "整理下一轮希望尝试的做法或实验。 未明确的信息不推断、不补造。",
+      "format": "list",
+      "item_format": "| 建议 | 提出人 |\n| --- | --- |"
+    },
+    {
+      "title": "停止做法",
+      "instruction": "整理决定停止的做法及原因。 未明确的信息不推断、不补造。",
+      "format": "list",
+      "item_format": "| 做法 | 原因 |\n| --- | --- |"
+    },
+    {
+      "title": "继续保持",
+      "instruction": "整理希望继续保持的做法。 未明确的信息不推断、不补造。",
+      "format": "list",
+      "item_format": "| 做法 | 说明 |\n| --- | --- |"
+    },
+    {
+      "title": "改进行动",
+      "instruction": "整理明确的改进任务、责任人、截止时间和衡量标准。 未明确的信息不推断、不补造。",
+      "format": "list",
+      "item_format": "| 责任人 | 任务 | 截止时间 | 衡量标准 |\n| --- | --- | --- | --- |"
+    },
+    {
+      "title": "讨论与投票",
+      "instruction": "概述讨论结果和明确记录的投票重点。 未明确的信息不推断、不补造。",
+      "format": "paragraph"
+    }
+  ]
+}

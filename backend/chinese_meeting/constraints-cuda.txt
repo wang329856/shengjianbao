@@ -1,0 +1,4 @@
+# Match the CUDA 12.8 Windows wheels installed by install-cuda.ps1.
+torch==2.8.0
+torchaudio==2.8.0
+torchcodec==0.7.0

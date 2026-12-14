@@ -1,0 +1,17 @@
+# Use an isolated Python 3.12 environment; do not install into the legacy backend.
+qwen-asr>=0.0.6,<0.1
+pyannote.audio>=4.0,<5
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20
+soundfile>=0.13,<1
+modelscope>=1.34,<2
+# Official CAM++ segmentation/clustering pipeline and its FSMN VAD.
+funasr>=1.3,<1.5
+hdbscan>=0.8.40,<0.9
+umap-learn>=0.5,<0.6
+addict>=2.4,<3
+datasets>=4,<5
+simplejson>=3,<5
+# Qwen3-ASR uses transformers 4.x; avoid a resolver-driven 5.x migration.
+huggingface-hub<1

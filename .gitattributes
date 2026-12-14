@@ -1,0 +1,6 @@
+# Preserve patch context and model fingerprints across Windows checkouts.
+vendor/*.patch text eol=lf -whitespace
+frontend/src-tauri/assets/qwen-gpu/**/weights.json text eol=lf
+*.onnx binary
+# Preserve raw compiler/test output, including blank lines and test names.
+docs/build-logs/*.log -whitespace

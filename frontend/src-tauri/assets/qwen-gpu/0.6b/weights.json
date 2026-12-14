@@ -1,0 +1,5826 @@
+{
+  "version": 1,
+  "model": "0.6b",
+  "source_files": [
+    {
+      "file": "model.safetensors",
+      "bytes": 1876091704
+    }
+  ],
+  "graphs": [
+    {
+      "file": "encoder.onnx",
+      "sha256": "8a872273be5cb518625699b2dd9fa2bc311b6cfead9d65a1b198be7f6692a688",
+      "data_file": "encoder.onnx.data",
+      "data_bytes": 350683904,
+      "tensors": [
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 0,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 1792,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 3584,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 5376,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 7168,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 8960,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 10752,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 17920,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 19712,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 21504,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 23296,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 25088,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 26880,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 28672,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 30464,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 32256,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 34048,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 41216,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 43008,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 44800,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 46592,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 48384,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 50176,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 51968,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 53760,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 55552,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 57344,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 64512,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 66304,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 68096,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 69888,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 71680,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 73472,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 75264,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 77056,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 78848,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 80640,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 87808,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 89600,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 91392,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 93184,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 94976,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 96768,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 98560,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 100352,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 102144,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 103936,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 111104,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 112896,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 114688,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 116480,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 118272,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 120064,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 121856,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 123648,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 125440,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 127232,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 134400,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 136192,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 137984,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 139776,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 141568,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 143360,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 145152,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 146944,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 148736,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 150528,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 157696,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 159488,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 161280,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 163072,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 164864,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 166656,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 168448,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 170240,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 172032,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 173824,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 180992,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 182784,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 184576,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 186368,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 188160,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 189952,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 191744,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 193536,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 195328,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 197120,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 204288,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 206080,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 207872,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 209664,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 211456,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 213248,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 215040,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 216832,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 218624,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 220416,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 227584,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 229376,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 231168,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 232960,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 234752,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 236544,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 238336,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 240128,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 241920,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 243712,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 250880,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 252672,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 254464,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 256256,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 258048,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 259840,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 261632,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 263424,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 265216,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 267008,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 274176,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 275968,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 277760,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 279552,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 281344,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 283136,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 284928,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 286720,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 288512,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 290304,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 297472,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 299264,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 301056,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 302848,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 304640,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 306432,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 308224,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 310016,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 311808,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 313600,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 320768,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 322560,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 324352,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 326144,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 327936,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 329728,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 331520,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 333312,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 335104,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 336896,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 344064,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 345856,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 347648,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 349440,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 351232,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 353024,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 354816,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 356608,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 358400,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 360192,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 367360,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 369152,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 370944,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 372736,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 374528,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 376320,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 378112,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 379904,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 381696,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 383488,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 390656,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 392448,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 394240,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.k_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 396032,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.v_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 397824,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.q_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 399616,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.out_proj.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 401408,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 403200,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 404992,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.fc1.bias",
+          "source_shape": [
+            3584
+          ],
+          "transpose": false,
+          "offset": 406784,
+          "bytes": 7168,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.fc2.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 413952,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.final_layer_norm.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 415744,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.final_layer_norm.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 417536,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.ln_post.weight",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 419328,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.ln_post.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 421120,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.proj1.bias",
+          "source_shape": [
+            896
+          ],
+          "transpose": false,
+          "offset": 422912,
+          "bytes": 1792,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.proj2.bias",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 424704,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 426752,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 2032384,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 3638016,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 5243648,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 6849280,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.0.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 13271808,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 19694336,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 21299968,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 22905600,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 24511232,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 26116864,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.1.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 32539392,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 38961920,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 40567552,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 42173184,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 43778816,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 45384448,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.2.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 51806976,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 58229504,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 59835136,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 61440768,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 63046400,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 64652032,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.3.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 71074560,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 77497088,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 79102720,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 80708352,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 82313984,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 83919616,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.4.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 90342144,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 96764672,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 98370304,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 99975936,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 101581568,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 103187200,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.5.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 109609728,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 116032256,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 117637888,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 119243520,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 120849152,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 122454784,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.6.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 128877312,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 135299840,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 136905472,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 138511104,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 140116736,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 141722368,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.7.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 148144896,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 154567424,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 156173056,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 157778688,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 159384320,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 160989952,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.8.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 167412480,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 173835008,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 175440640,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 177046272,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 178651904,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 180257536,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.9.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 186680064,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 193102592,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 194708224,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 196313856,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 197919488,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 199525120,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.10.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 205947648,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 212370176,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 213975808,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 215581440,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 217187072,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 218792704,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.11.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 225215232,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 231637760,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 233243392,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 234849024,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 236454656,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 238060288,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.12.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 244482816,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 250905344,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 252510976,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 254116608,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 255722240,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 257327872,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.13.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 263750400,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 270172928,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 271778560,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 273384192,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 274989824,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 276595456,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.14.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 283017984,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 289440512,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 291046144,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 292651776,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 294257408,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 295863040,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.15.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 302285568,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 308708096,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 310313728,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 311919360,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 313524992,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 315130624,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.16.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 321553152,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.q_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 327975680,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.k_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 329581312,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.v_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 331186944,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.self_attn.out_proj.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 332792576,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.fc1.weight",
+          "source_shape": [
+            3584,
+            896
+          ],
+          "transpose": true,
+          "offset": 334398208,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.layers.17.fc2.weight",
+          "source_shape": [
+            896,
+            3584
+          ],
+          "transpose": true,
+          "offset": 340820736,
+          "bytes": 6422528,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.proj1.weight",
+          "source_shape": [
+            896,
+            896
+          ],
+          "transpose": true,
+          "offset": 347243264,
+          "bytes": 1605632,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.audio_tower.proj2.weight",
+          "source_shape": [
+            1024,
+            896
+          ],
+          "transpose": true,
+          "offset": 348848896,
+          "bytes": 1835008,
+          "dtype": "F16"
+        }
+      ]
+    },
+    {
+      "file": "decoder.onnx",
+      "sha256": "2147106eca03e3c468f2f9867fdfa2e60bcbb7e800619ba24ac911756402d08d",
+      "data_file": "decoder.onnx.data",
+      "data_bytes": 1503250432,
+      "tensors": [
+        {
+          "source_key": "thinker.model.embed_tokens.weight",
+          "source_shape": [
+            151936,
+            1024
+          ],
+          "transpose": false,
+          "offset": 0,
+          "bytes": 311164928,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311164928,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311166976,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311169024,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311171072,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311173120,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311175168,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311177216,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311179264,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311181312,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311183360,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311185408,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311187456,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311189504,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311191552,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311193600,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311195648,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311197696,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311199744,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311201792,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311203840,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311205888,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311207936,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311209984,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311212032,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311214080,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311216128,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311218176,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311220224,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311222272,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311224320,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311226368,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311228416,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311230464,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311232512,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311234560,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311236608,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311238656,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311240704,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311242752,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311244800,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311246848,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311248896,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311250944,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311252992,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311255040,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311257088,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311259136,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311261184,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311263232,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311265280,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311267328,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311269376,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311271424,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311273472,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.input_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311275520,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.post_attention_layernorm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311277568,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.norm.weight",
+          "source_shape": [
+            1024
+          ],
+          "transpose": false,
+          "offset": 311279616,
+          "bytes": 2048,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 311281664,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 315475968,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 317573120,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 319670272,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 323864576,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 330156032,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.0.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 336447488,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 342738944,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 346933248,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 349030400,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 351127552,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 355321856,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 361613312,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.1.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 367904768,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 374196224,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 378390528,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 380487680,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 382584832,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 386779136,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 393070592,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.2.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 399362048,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 405653504,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 409847808,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 411944960,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 414042112,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 418236416,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 424527872,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.3.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 430819328,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 437110784,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 441305088,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 443402240,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 445499392,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 449693696,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 455985152,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.4.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 462276608,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 468568064,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 472762368,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 474859520,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 476956672,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 481150976,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 487442432,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.5.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 493733888,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 500025344,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 504219648,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 506316800,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 508413952,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 512608256,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 518899712,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.6.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 525191168,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 531482624,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 535676928,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 537774080,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 539871232,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 544065536,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 550356992,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.7.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 556648448,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 562939904,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 567134208,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 569231360,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 571328512,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 575522816,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 581814272,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.8.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 588105728,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 594397184,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 598591488,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 600688640,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 602785792,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 606980096,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 613271552,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.9.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 619563008,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 625854464,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 630048768,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 632145920,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 634243072,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 638437376,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 644728832,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.10.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 651020288,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 657311744,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 661506048,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 663603200,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 665700352,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 669894656,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 676186112,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.11.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 682477568,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 688769024,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 692963328,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 695060480,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 697157632,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 701351936,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 707643392,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.12.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 713934848,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 720226304,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 724420608,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 726517760,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 728614912,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 732809216,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 739100672,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.13.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 745392128,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 751683584,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 755877888,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 757975040,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 760072192,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 764266496,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 770557952,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.14.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 776849408,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 783140864,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 787335168,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 789432320,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 791529472,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 795723776,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 802015232,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.15.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 808306688,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 814598144,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 818792448,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 820889600,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 822986752,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 827181056,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 833472512,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.16.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 839763968,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 846055424,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 850249728,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 852346880,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 854444032,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 858638336,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 864929792,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.17.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 871221248,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 877512704,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 881707008,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 883804160,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 885901312,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 890095616,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 896387072,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.18.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 902678528,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 908969984,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 913164288,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 915261440,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 917358592,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 921552896,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 927844352,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.19.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 934135808,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 940427264,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 944621568,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 946718720,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 948815872,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 953010176,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 959301632,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.20.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 965593088,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 971884544,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 976078848,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 978176000,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 980273152,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 984467456,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 990758912,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.21.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 997050368,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1003341824,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1007536128,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1009633280,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 1011730432,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1015924736,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1022216192,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.22.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 1028507648,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1034799104,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1038993408,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1041090560,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 1043187712,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1047382016,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1053673472,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.23.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 1059964928,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1066256384,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1070450688,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1072547840,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 1074644992,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1078839296,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1085130752,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.24.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 1091422208,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1097713664,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1101907968,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1104005120,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 1106102272,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1110296576,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1116588032,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.25.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 1122879488,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1129170944,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1133365248,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1135462400,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 1137559552,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1141753856,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1148045312,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.26.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 1154336768,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.self_attn.q_proj.weight",
+          "source_shape": [
+            2048,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1160628224,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.self_attn.k_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1164822528,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.self_attn.v_proj.weight",
+          "source_shape": [
+            1024,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1166919680,
+          "bytes": 2097152,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.self_attn.o_proj.weight",
+          "source_shape": [
+            1024,
+            2048
+          ],
+          "transpose": true,
+          "offset": 1169016832,
+          "bytes": 4194304,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.mlp.gate_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1173211136,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.mlp.up_proj.weight",
+          "source_shape": [
+            3072,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1179502592,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.model.layers.27.mlp.down_proj.weight",
+          "source_shape": [
+            1024,
+            3072
+          ],
+          "transpose": true,
+          "offset": 1185794048,
+          "bytes": 6291456,
+          "dtype": "F16"
+        },
+        {
+          "source_key": "thinker.lm_head.weight",
+          "source_shape": [
+            151936,
+            1024
+          ],
+          "transpose": true,
+          "offset": 1192085504,
+          "bytes": 311164928,
+          "dtype": "F16"
+        }
+      ]
+    }
+  ]
+}

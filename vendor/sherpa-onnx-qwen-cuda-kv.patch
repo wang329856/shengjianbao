@@ -1,0 +1,122 @@
+--- a/sherpa-onnx/csrc/offline-qwen3-asr-model.cc
++++ b/sherpa-onnx/csrc/offline-qwen3-asr-model.cc
+@@ -29,6 +29,7 @@
+ #include "sherpa-onnx/csrc/macros.h"
+ #include "sherpa-onnx/csrc/onnx-utils.h"
+ #include "sherpa-onnx/csrc/session.h"
++#include <cuda.h>
+ #include "sherpa-onnx/csrc/text-utils.h"
+ 
+ namespace sherpa_onnx {
+@@ -201,6 +202,15 @@
+     if (use_cuda_iobinding_) {
+       cuda_mem_info_ = std::make_unique<Ort::MemoryInfo>(
+           "Cuda", OrtDeviceAllocator, 0, OrtMemTypeDefault);
++      cuda_allocator_ = std::make_unique<Ort::Allocator>(*decoder_sess_, *cuda_mem_info_);
++      // The decoder cache lives in the device primary context used by ORT.
++      CUdevice device;
++      CUcontext context;
++      if (cuInit(0) != CUDA_SUCCESS || cuDeviceGet(&device, 0) != CUDA_SUCCESS ||
++          cuDevicePrimaryCtxRetain(&context, device) != CUDA_SUCCESS ||
++          cuCtxSetCurrent(context) != CUDA_SUCCESS) {
++        throw std::runtime_error("Cannot initialize Qwen CUDA cache context");
++      }
+     }
+   }
+ 
+@@ -470,7 +480,7 @@
+       }
+       binding.BindOutput(decoder_output_names_ptr_[0], cpu_mem_info_);
+       for (size_t i = 1; i < decoder_output_names_ptr_.size(); ++i) {
+-        binding.BindOutput(decoder_output_names_ptr_[i], cpu_mem_info_);
++        binding.BindOutput(decoder_output_names_ptr_[i], *cuda_mem_info_);
+       }
+       binding.SynchronizeInputs();
+       decoder_sess_->Run(Ort::RunOptions{nullptr}, binding);
+@@ -551,10 +561,18 @@
+ 
+     for (int32_t i = 0; i < num_layers_; ++i) {
+       Ort::Value key_tensor =
+-          AllocTensorByElemType(allocator_, key_shape, kv_in_type_);
++          AllocTensorByElemType(use_cuda_iobinding_ ? static_cast<OrtAllocator *>(*cuda_allocator_) : static_cast<OrtAllocator *>(allocator_), key_shape, kv_in_type_);
+       Ort::Value value_tensor =
+-          AllocTensorByElemType(allocator_, value_shape, kv_in_type_v_);
+-
++          AllocTensorByElemType(use_cuda_iobinding_ ? static_cast<OrtAllocator *>(*cuda_allocator_) : static_cast<OrtAllocator *>(allocator_), value_shape, kv_in_type_v_);
++
++      if (use_cuda_iobinding_) {
++        if (cuMemsetD8(reinterpret_cast<CUdeviceptr>(key_tensor.GetTensorMutableData<void>()), 0,
++                       key_numel * ElemBytesFromTensorType(kv_in_type_)) != CUDA_SUCCESS ||
++            cuMemsetD8(reinterpret_cast<CUdeviceptr>(value_tensor.GetTensorMutableData<void>()), 0,
++                       value_numel * ElemBytesFromTensorType(kv_in_type_v_)) != CUDA_SUCCESS) {
++          throw std::runtime_error("Cannot clear Qwen CUDA KV cache");
++        }
++      } else {
+       if (key_numel > 0) {
+         if (kv_in_type_ == ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT) {
+           std::memset(key_tensor.GetTensorMutableData<float>(), 0,
+@@ -575,7 +593,11 @@
+         }
+       }
+ 
++      }
+       kv_cache.emplace_back(std::move(key_tensor), std::move(value_tensor));
++    }
++    if (use_cuda_iobinding_ && cuCtxSynchronize() != CUDA_SUCCESS) {
++      throw std::runtime_error("Cannot synchronize Qwen CUDA KV cache");
+     }
+     return kv_cache;
+   }
+@@ -742,9 +764,21 @@
+         const uint8_t *src_v_ptr =
+             static_cast<const uint8_t *>(src_v) + src_v_off;
+ 
+-        std::memcpy(dst_k_ptr, src_k_ptr, copy_k_bytes);
+-        std::memcpy(dst_v_ptr, src_v_ptr, copy_v_bytes);
+-      }
++        if (use_cuda_iobinding_) {
++          if (cuMemcpyDtoD(reinterpret_cast<CUdeviceptr>(dst_k_ptr),
++                          reinterpret_cast<CUdeviceptr>(src_k_ptr), copy_k_bytes) != CUDA_SUCCESS ||
++              cuMemcpyDtoD(reinterpret_cast<CUdeviceptr>(dst_v_ptr),
++                          reinterpret_cast<CUdeviceptr>(src_v_ptr), copy_v_bytes) != CUDA_SUCCESS) {
++            throw std::runtime_error("Cannot update Qwen CUDA KV cache");
++          }
++        } else {
++          std::memcpy(dst_k_ptr, src_k_ptr, copy_k_bytes);
++          std::memcpy(dst_v_ptr, src_v_ptr, copy_v_bytes);
++        }
++      }
++    }
++    if (use_cuda_iobinding_ && cuCtxSynchronize() != CUDA_SUCCESS) {
++      throw std::runtime_error("Cannot synchronize updated Qwen CUDA KV cache");
+     }
+   }
+ 
+@@ -787,6 +821,7 @@
+   Ort::MemoryInfo cpu_mem_info_;
+   std::unique_ptr<Ort::MemoryInfo> cuda_mem_info_;
+ 
++  std::unique_ptr<Ort::Allocator> cuda_allocator_;
+   bool is_cpu_provider_ = true;
+   bool use_cuda_iobinding_ = false;
+ 
+--- a/sherpa-onnx/csrc/CMakeLists.txt
++++ b/sherpa-onnx/csrc/CMakeLists.txt
+@@ -903,3 +903,7 @@
+   DEPENDS ${sources})
+ 
+ add_custom_target(check DEPENDS clang-tidy-check)
++
++# Qwen CUDA cache update uses the NVIDIA driver API, not a Python runtime.
++set_source_files_properties(offline-qwen3-asr-model.cc PROPERTIES INCLUDE_DIRECTORIES "$ENV{CUDA_PATH}/include")
++target_link_libraries(sherpa-onnx-core "$ENV{CUDA_PATH}/lib/x64/cuda.lib")
+--- a/sherpa-onnx/csrc/session.cc
++++ b/sherpa-onnx/csrc/session.cc
+@@ -336,6 +336,7 @@
+                     "CUDAExecutionProvider") != available_providers.end()) {
+         // The CUDA provider is available, proceed with setting the options
+         OrtCUDAProviderOptions options;
++        options.arena_extend_strategy = 1; // Allocate requested sizes for 8 GB GPUs.
+ 
+         if (provider_config != nullptr) {
+           options.device_id = provider_config->device;

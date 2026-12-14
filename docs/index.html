@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="生煎包，面向 Windows 的中文会议助手。双路录音、逐句回听、说话人区分和 AI 纪要，转写与纪要可分别选用本地或联网模型。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>生煎包 · 中文会议助手</title>
+  <link rel="icon" href="brand/icon.png">
+  <style>
+    :root{--ink:#203c33;--dim:#52675f;--cream:#fffbf1;--line:#e3e2ce;--orange:#bb4a12;--green:#175c43}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.8 "Microsoft YaHei UI","PingFang SC",sans-serif}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;font:inherit;color:inherit}
+    a:focus-visible,button:focus-visible{outline:3px solid #ed8d35;outline-offset:4px}
+    .wrap{width:min(1150px,89%);margin:auto}
+    header,.brand,nav,.actions,footer,.meta,.switch,.clip{display:flex;align-items:center}
+    header,footer,.meta,.clip{justify-content:space-between}
+    header{padding:21px 0;border-bottom:1px solid var(--line)}
+    .brand{font-size:21px;font-weight:900;gap:10px}
+    .brand img{width:43px}
+    nav{gap:32px;font-size:14px;font-weight:600}
+    nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:6px}
+    nav span,.eyebrow,.number,time,footer small{font:600 13px/1.5 Consolas,monospace;letter-spacing:.06em}
+    nav span{border:1px solid #b5c8a9;padding:4px 13px;border-radius:20px}
+    .hero{display:grid;grid-template-columns:45% 50%;justify-content:space-between;align-items:center;padding:78px 0 88px}
+    .eyebrow{color:var(--orange);display:flex;align-items:center;gap:10px}
+    .eyebrow:before{content:"";width:29px;height:3px;background:#ed9035}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(43px,4.55vw,65px);letter-spacing:-.055em;line-height:1.26;margin:23px 0;font-weight:900}
+    em{position:relative;font-style:normal;white-space:nowrap;z-index:0}
+    em:after{content:"";position:absolute;bottom:4%;left:0;right:0;height:18%;background:#ffd381;transform:rotate(-2deg);z-index:-1;border-radius:45%}
+    .copy{color:var(--dim);font-size:17px;max-width:26em}
+    .actions{margin-top:31px;gap:22px;font-size:15px;font-weight:700}
+    .primary{background:var(--green);color:white;padding:12px 24px;border-radius:13px;box-shadow:0 4px 0 #113f30;transition:transform .2s}
+    .primary:hover{transform:translateY(-3px)}
+    .secondary{border-bottom:1px solid var(--ink)}
+    .sample{position:relative;padding:26px;background:#f8d69b;border-radius:34px;isolation:isolate;scroll-margin:20px}
+    .sample:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(#dc963f65 1px,transparent 1.4px) 0 0/13px 13px;z-index:-1}
+    .paper{background:#fffefb;border:1px solid #e6cc9f;border-radius:21px;box-shadow:0 12px 24px #86470822;padding:25px}
+    .mascot{position:absolute;width:26%;right:6%;top:-9%;transform:rotate(8deg);filter:drop-shadow(0 6px 3px #a868221c)}
+    .meta{font-size:12px;color:var(--dim);letter-spacing:.06em}
+    .paper h2{font-size:21px;margin:3px 0 15px;letter-spacing:.01em}
+    .switch{border-bottom:1px solid var(--line);gap:24px}
+    .switch button{border:none;background:transparent;font-size:14px;font-weight:700;border-bottom:3px solid transparent;padding:6px 2px;color:var(--dim)}
+    .switch button[aria-pressed="true"]{border-color:var(--green);color:var(--green)}
+    .example{font-size:14px;min-height:180px;padding:7px 0}
+    .example p{padding:9px 0;display:grid;grid-template-columns:46px auto;column-gap:12px;line-height:1.65}
+    .example p b{color:var(--green);font-size:13px}
+    .example p span{grid-column:2}
+    time{color:#697971;font-size:12px;padding-top:2px}
+    .example p:nth-child(2) b{color:var(--orange)}
+    .clip{background:#f5f5e9;border-radius:11px;padding:12px 14px;gap:16px;color:var(--green)}
+    .clip small{font-size:12px;font-weight:700;white-space:nowrap}
+    #wave{height:30px;flex:1;display:flex;align-items:center;gap:3px;overflow:hidden}
+    #wave i{background:#559273;min-width:2px;flex:1;border-radius:2px}
+    #wave i:nth-child(n+30){background:#c9d7bf}
+    .section{padding:68px 0;border-top:1px solid var(--line)}
+    .section h2{font-size:clamp(26px,3vw,38px);line-height:1.45;letter-spacing:-.04em;margin:10px 0 28px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
+    .number{color:var(--orange);margin-right:12px}
+    h3{font-size:19px;margin-bottom:9px}
+    .steps p,.section>p{color:var(--dim);font-size:15px}
+    .privacy{background:#183e32;color:#fff9e8;padding:60px 0}
+    .privacy .section{padding:0;border:none}
+    .privacy .eyebrow{color:#ffd487}
+    .privacy h2{margin-bottom:18px}
+    .privacy .switch{border-color:#456459;gap:13px}
+    .privacy button{color:#bfdbca;padding:8px 12px}
+    .privacy button[aria-pressed="true"]{color:#ffd487;border-color:#ffd487}
+    .privacy .section>p{color:#e0ecdd;max-width:58em;min-height:80px;padding-top:18px}
+    details{padding:14px 0;border-top:1px solid var(--line)}
+    summary{font-weight:700;cursor:pointer}
+    details p{padding:10px 1.2em 0;color:var(--dim);font-size:15px}
+    footer{border-top:1px solid var(--line);padding:23px 0;color:var(--dim);font-size:13px}
+    @media(max-width:900px){
+      .wrap{width:min(90%,620px)}.hero{grid-template-columns:minmax(0,1fr);gap:66px;padding:51px 0}
+      h1{font-size:clamp(35px,8vw,54px)}.copy{font-size:16px;max-width:none}
+      .steps{grid-template-columns:1fr;gap:24px}.section,.privacy{padding:43px 0}
+      nav{gap:18px}.mascot{width:24%}.example{min-height:187px}
+    }
+    @media(max-width:540px){
+      header{padding:15px 0}.brand{font-size:18px;gap:6px}.brand img{width:33px}nav{font-size:13px;gap:13px}nav span{display:none}
+      .eyebrow{font-size:11px}.hero{gap:52px}.actions{gap:16px;font-size:14px}.primary{padding:10px 17px}
+      .sample{padding:12px;border-radius:22px}.paper{padding:16px;border-radius:16px}.paper h2{font-size:clamp(15px,4.6vw,18px)}
+      .mascot{width:26%;top:-6%}.example{min-height:203px}.example p{column-gap:6px;grid-template-columns:40px auto}
+      .privacy .switch{gap:10px}.privacy button{padding:8px 1px;font-size:13px}
+      footer{gap:12px;flex-wrap:wrap}footer small{font-size:11px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.primary{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="wrap" id="top">
+    <a class="brand" href="#top"><img src="brand/icon.png" alt="">生煎包</a>
+    <nav aria-label="介绍页导航"><a href="#steps">工作流程</a><a href="#privacy">隐私</a><a href="#start">上手指南</a><span>v0.11.4</span></nav>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow">SHENGJIAN &nbsp; / &nbsp; WINDOWS x64</div>
+        <h1>开会时专心聊，<br>会后有份<em>行动单</em>。</h1>
+        <p class="copy">生煎包是一个开源的中文会议助手。它能同时录下麦克风和电脑声音，区分发言人，把讨论整理成决议和待办。转写与纪要都可以在本机完成。</p>
+        <div class="actions"><a href="#start" class="primary">第一次使用 &nbsp; ↘</a><a href="#privacy" class="secondary">会议数据去哪了？</a></div>
+      </div>
+      <div id="demo" class="sample">
+        <img class="mascot" src="brand/welcome.png" alt="挥手的小包记">
+        <div class="paper">
+          <div class="meta">虚构示例 &nbsp; / &nbsp; 2 位发言人</div>
+          <h2>周末市集 · 出摊碰头会</h2>
+          <div class="switch" role="group" aria-label="查看会议示例">
+            <button aria-pressed="true" aria-controls="words">转写原文</button>
+            <button aria-pressed="false" aria-controls="notes">✦ AI 纪要</button>
+          </div>
+          <div class="example" id="words">
+            <p><time>00:08</time><b>阿青</b><span>周六先做两锅鲜肉生煎，再留一锅给素馅吧。</span></p>
+            <p><time>00:16</time><b>小麦</b><span>好，菜单我来改，周五中午前发给你。</span></p>
+            <p><time>00:23</time><b>阿青</b><span>那我周五下午去印菜单，顺便把立牌带回来。</span></p>
+          </div>
+          <div class="example" id="notes" hidden>
+            <p><time>01</time><b>出摊安排</b><span>周六首批做三锅生煎，鲜肉两锅、素馅一锅。</span></p>
+            <p><time>02</time><b>小麦 · 周五中午前</b><span>修改菜单并发给阿青。</span></p>
+            <p><time>03</time><b>阿青 · 周五下午</b><span>印好菜单，取回立牌。</span></p>
+          </div>
+          <div class="clip" aria-hidden="true"><small>双路收音</small><div id="wave"></div><time>00:32</time></div>
+        </div>
+      </div>
+    </section>
+    <section id="steps" class="wrap section">
+      <div class="eyebrow">WORKFLOW</div>
+      <h2>从第一句话，到下一步谁来做</h2>
+      <div class="steps">
+        <div><h3><span class="number">01</span>选好收音来源</h3><p>线下面谈用麦克风，线上会议可同时收录电脑声音。已有录音也能直接导入转写。</p></div>
+        <div><h3><span class="number">02</span>回听关键一句</h3><p>搜索关键词，点击对应句子听原声。遇到人名、数字或说话人分错，可以直接改。</p></div>
+        <div><h3><span class="number">03</span>整理成自己的模板</h3><p>给周会加上「卡点」，给访谈留出「原话」。生成后核对负责人和日期，再分享给同事。</p></div>
+      </div>
+    </section>
+    <section id="privacy" class="privacy">
+      <div class="wrap section">
+        <div class="eyebrow">PRIVACY</div>
+        <h2>音频和文字，分开选去向</h2>
+        <div class="switch" role="group" aria-label="选择数据处理方式">
+          <button aria-pressed="true" aria-controls="local">全程本机</button>
+          <button aria-pressed="false" aria-controls="cloud">联网转写</button>
+          <button aria-pressed="false" aria-controls="agent">纪要与问答</button>
+        </div>
+        <p id="local">事先下载 Qwen3-ASR 或 Whisper 和内置纪要模型，分别选择本地转写与内置纪要。说话人区分可以使用本机 CAM++。模型和加速组件下载需要联网，录音及文字仍需妥善保管。</p>
+        <p hidden id="cloud">实时转写会向所选服务发送音频。百炼长录音转写会上传整段录音，可能包括其他人的发言或电脑播放的声音。开始前请先取得同意，并确认服务商的保留规则。</p>
+        <p hidden id="agent">联网纪要与问答可能发送转写文本、提示词、问题和补充背景。装在电脑上的 Agent 也可能调用云端。涉及敏感内容时，请先检查模型、服务地址和自动生成设置。</p>
+      </div>
+    </section>
+    <section id="start" class="wrap section">
+      <div class="eyebrow">QUICK START</div>
+      <h2>先用一段模拟对话试试</h2>
+      <details open><summary>如何开始第一场录音？</summary><p>此页仅演示工作流程。请在 Windows x64 上使用可信构建的桌面应用。打开「设置 → 语音转写」，下载本地模型并测试。检查「智能纪要」里的模型选择，确认收音范围后，用一句虚构的待办测试录音和回听。</p></details>
+      <details><summary>没有独立显卡也可以用吗？</summary><p>可以先试 Qwen3-ASR 0.6B CPU 版和内置 CAM++。如果设备支持 NVIDIA 加速，可在设置中安装 CUDA 12 组件。模型大小、录音长度和硬件都会影响速度。</p></details>
+      <details><summary>谁可以解密我的 API 密钥？</summary><p>桌面端使用你当前的 Windows 账户加密密钥。同一账户下的其他程序也可能解密。换账户或换电脑通常需要重新填写。此项保护不覆盖录音、纪要和旧备份。</p></details>
+      <details><summary>怎样安全地反馈问题？</summary><p>记录版本、模型类别和可复现步骤。先检查复制的诊断信息，再提交公开反馈。请勿附上原始日志、密钥、个人目录、会议录音或含真实姓名的截图。</p></details>
+    </section>
+  </main>
+  <footer class="wrap"><small>SHENGJIAN · v0.11.4 · MIT</small><span>基于 Meetily 开发</span><a href="#top">回到顶部 ↑</a></footer>
+  <script>
+    for (const group of document.querySelectorAll('.switch')) {
+      group.addEventListener('click', event => {
+        const selected = event.target.closest('button');
+        if (!selected) return;
+        for (const button of group.querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(button === selected));
+          document.getElementById(button.getAttribute('aria-controls')).hidden = button !== selected;
+        }
+      });
+    }
+    const wave = document.getElementById('wave');
+    for (let index = 0; index < 68; index++) {
+      const bar = document.createElement('i');
+      bar.style.height = `${4 + 25 * Math.abs(Math.cos(index * .27) * Math.sin(index * 1.24))}px`;
+      wave.append(bar);
+    }
+  </script>
+</body>
+</html>

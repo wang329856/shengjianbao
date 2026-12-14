@@ -1,0 +1,36 @@
+{
+  "name": "每日站会",
+  "description": "简洁记录团队昨日完成、今日计划与当前阻碍。",
+  "sections": [
+    {
+      "title": "会议日期",
+      "instruction": "仅记录转写中明确提及的日期，未提及时写未明确。",
+      "format": "string"
+    },
+    {
+      "title": "参会者",
+      "instruction": "仅列明确提及的参会者；保留说话人编号，不猜测真实姓名。",
+      "format": "list"
+    },
+    {
+      "title": "昨日完成",
+      "instruction": "按发言者整理已完成工作，保留任务名称。",
+      "format": "list"
+    },
+    {
+      "title": "今日计划",
+      "instruction": "按发言者整理已明确的工作计划，不虚构负责人或截止日期。",
+      "format": "list"
+    },
+    {
+      "title": "阻碍与协作需求",
+      "instruction": "整理障碍、需要谁协助及已约定的下一步，未明确的信息写待确认。",
+      "format": "list"
+    },
+    {
+      "title": "其他事项",
+      "instruction": "记录明确提出的通知和待办，没有则写无。",
+      "format": "list"
+    }
+  ]
+}
