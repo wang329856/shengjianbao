@@ -17,6 +17,16 @@ const nextConfig = {
   // Add webpack configuration for Tauri
   webpack: (config, { isServer }) => {
     if (!isServer) {
+      config.plugins.push({
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('LocalPdfWorker', compilation => {
+            compilation.hooks.processAssets.tap({name:'LocalPdfWorker',stage:compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT},()=>{
+              const worker = require('fs').readFileSync(require.resolve('pdfjs-dist/build/pdf.worker.min.mjs'));
+              compilation.emitAsset('static/pdf.worker.min.js',new compiler.webpack.sources.RawSource(worker),{minimized:true});
+            });
+          });
+        },
+      });
       config.resolve.fallback = {
         ...config.resolve.fallback,
         fs: false,

@@ -66,7 +66,8 @@ pub async fn check_release() -> Result<Option<Update>,String> {
     fetch(&client().map_err(|error|error.to_string())?).await.map_err(|error|error.to_string())
 }
 
-async fn install(pool:&sqlx::SqlitePool,version:&str) -> Result<()> {
+async fn install(app:&tauri::AppHandle,pool:&sqlx::SqlitePool,version:&str) -> Result<()> {
+    use tauri::Emitter;
     ensure!(cfg!(all(windows,target_arch="x86_64")),"仅支持 Windows x64");
     let client = client()?;
     let update = fetch(&client).await?.ok_or_else(||anyhow::anyhow!("没有可安装的更新"))?;
@@ -80,11 +81,17 @@ async fn install(pool:&sqlx::SqlitePool,version:&str) -> Result<()> {
     let mut file=std::fs::File::create_new(&path)?;
     let mut digest=Sha256::new();
     let mut received=0u64;
+    let mut reported=0;
     while let Some(chunk)=response.chunk().await? {
         received+=chunk.len() as u64;
         ensure!(received<=update.size,"更新大小不匹配");
         file.write_all(&chunk)?;
         digest.update(&chunk);
+        let percent=received.saturating_mul(100)/update.size.max(1);
+        if percent>reported {
+            reported=percent;
+            let _=app.emit("release-progress",percent);
+        }
     }
     ensure!(received==update.size,"下载不完整");
     file.sync_all()?;
@@ -100,7 +107,7 @@ async fn install(pool:&sqlx::SqlitePool,version:&str) -> Result<()> {
 
 #[tauri::command]
 pub async fn install_release(app:tauri::AppHandle,state:tauri::State<'_,crate::state::AppState>,version:String) -> Result<(),String> {
-    install(state.db_manager.pool(),&version).await.map_err(|error|error.to_string())?;
+    install(&app,state.db_manager.pool(),&version).await.map_err(|error|error.to_string())?;
     app.exit(0);
     Ok(())
 }

@@ -66,7 +66,10 @@ function restoredSummaryStatus(response?: SummaryProcessResponse | null): Summar
   return 'idle';
 }
 
+import {rememberTemplate,type TemplateChoice} from '@/lib/template-preferences';
+
 interface UseSummaryGenerationProps {
+  reference?:TemplateChoice;
   detailLevel?: SummaryDetailLevel;
   initialSummary?: SummaryProcessResponse | null;
   meeting: {
@@ -84,6 +87,7 @@ interface UseSummaryGenerationProps {
 }
 
 export function useSummaryGeneration({
+  reference,
   detailLevel = 'normal',
   initialSummary,
   meeting,
@@ -349,6 +353,10 @@ export function useSummaryGeneration({
 
     if (!mountedRef.current || visibleMeetingIdRef.current !== meeting.id
       || (expectedGenerationId !== undefined && generationIdRef.current !== expectedGenerationId)) return;
+    if (reference) {
+      const attachment=reference.attachment && ['openai','claude'].includes(modelConfig.provider.toLowerCase());
+      if (!window.confirm(`「${reference.name}」会把历史样例文字${attachment?'及完整 PDF 原件':''}和本次会议内容发送至 ${modelConfig.provider} / ${modelConfig.model}。请确认样例适合发送，继续吗？`)) return;
+    }
     const generationId = ++generationIdRef.current;
     activeProcessIdRef.current = null;
     setSummaryStatus(isRegeneration ? 'regenerating' : 'processing');
@@ -386,10 +394,12 @@ export function useSummaryGeneration({
         overlap: 1000,
         customPrompt,
         templateId: selectedTemplate,
+        referenceApproved:!!reference,
         summaryLanguage,
         detailLevel,
       });
       const processId = result.process_id;
+      rememberTemplate(selectedTemplate);
       if (!mountedRef.current || visibleMeetingIdRef.current !== meeting.id) return;
       if (generationId !== generationIdRef.current) {
         await invokeTauri('api_cancel_summary', { meetingId: meeting.id, processId }).catch(() => {});
@@ -400,9 +410,9 @@ export function useSummaryGeneration({
       startSummaryPolling(meeting.id, processId, result =>
         pollingResultRef.current(result, generationId, isRegeneration));
     } catch (error) {
-      await failGeneration(generationId, isRegeneration, error instanceof Error ? error.message : "纪要生成失败。");
+      await failGeneration(generationId, isRegeneration, error instanceof Error ? error.message : typeof error==='string'?error:"纪要生成失败。");
     }
-  }, [detailLevel, failGeneration, meeting.created_at, meeting.id, modelConfig, onMeetingUpdated, selectedTemplate, setAiSummary, startSummaryPolling, updateMeetingTitle]);
+  }, [reference,detailLevel, failGeneration, meeting.created_at, meeting.id, modelConfig, onMeetingUpdated, selectedTemplate, setAiSummary, startSummaryPolling, updateMeetingTitle]);
 
   // Helper function to fetch ALL transcripts for summary generation
   const fetchAllTranscripts = useCallback(async (meetingId: string): Promise<Transcript[]> => {

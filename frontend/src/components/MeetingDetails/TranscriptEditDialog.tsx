@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { canSplitAt, estimateSplitTime, displayTranscriptText, rawCursorOffset, preserveTranscriptLineEndings, invokeTranscriptEdit as invoke, type TranscriptEditContext, type TranscriptEditResult } from './transcript-edit-api';
 
-export function TranscriptEditDialog({ meetingId, transcriptId, disabled, playbackTime, onClose, onComplete }: {
+export function TranscriptEditDialog({ meetingId, transcriptId, disabled, playbackTime, onClose, onComplete, onEdited }: {
   meetingId: string; transcriptId: string; disabled: boolean; playbackTime: number | null;
   onClose: () => void; onComplete: () => Promise<void>;
+  onEdited?: (original:string,text:string)=>void;
 }) {
   const [context, setContext] = useState<TranscriptEditContext | null>(null);
   const [text, setText] = useState('');
@@ -44,6 +45,7 @@ export function TranscriptEditDialog({ meetingId, transcriptId, disabled, playba
     try {
       const result = await invoke<TranscriptEditResult>(command, { meetingId, ...args });
       if (!live.current) return;
+      if (result.updated && command==='edit_meeting_transcript') onEdited?.(context.segment.text,text);
       if (result.exportWarning) toast.warning(result.exportWarning);
       else toast.success('转写已保存', { description: result.updated ? '修改已保存；如需同步纪要，请重新生成。' : '内容没有变化。' });
       // Close before refetch can temporarily remove/recreate the edited row.

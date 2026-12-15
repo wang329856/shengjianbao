@@ -141,6 +141,8 @@ export interface PaginatedTranscriptsResponse {
 
 // Transcript segment data for virtualized display
 export interface TranscriptSegmentData {
+  partial?: boolean;
+  sourceId?: string;
   speaker?: string | null;
   id: string;
   timestamp: number; // audio_start_time in seconds

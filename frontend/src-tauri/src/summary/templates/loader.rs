@@ -97,6 +97,7 @@ pub fn get_template(template_id: &str) -> Result<Template, String> {
     // Reserved mode, independent of custom or bundled JSON template files.
     if template_id == "auto" {
         return Ok(Template {
+            free: None,
             name: "不使用模板（自动摘要）".into(),
             description: "根据原文内容自行组织摘要，不套用固定会议栏目。".into(),
             sections: vec![],
@@ -363,6 +364,7 @@ pub fn parse_import_template(raw: &str) -> Result<Template, String> {
     }
 
     let template = Template {
+        free: None,
         name,
         description,
         sections,

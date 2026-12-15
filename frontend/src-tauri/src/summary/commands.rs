@@ -474,6 +474,7 @@ pub async fn api_process_transcript<R: Runtime>(
     _overlap: Option<i32>,
     custom_prompt: Option<String>,
     template_id: Option<String>,
+    reference_approved: Option<bool>,
     summary_language: Option<String>,
     detail_level: Option<String>,
     _auth_token: Option<String>,
@@ -495,6 +496,10 @@ pub async fn api_process_transcript<R: Runtime>(
     let final_template_id = template_id
         .filter(|id| !id.trim().is_empty())
         .unwrap_or_else(|| "auto".to_string());
+    let template=super::templates::get_template(&final_template_id)?;
+    if template.free.as_ref().is_some_and(|free|free.reference) && reference_approved!=Some(true) {
+        return Err("此模板含历史样例，请手动确认后生成".into());
+    }
 
     // Normalise empty / whitespace-only to None so "" and null behave identically
     let summary_language = summary_language.and_then(|s| {
@@ -547,6 +552,7 @@ pub async fn api_process_transcript<R: Runtime>(
             model_name,
             final_prompt,
             final_template_id,
+            template,
             summary_language,
             detail,
         )

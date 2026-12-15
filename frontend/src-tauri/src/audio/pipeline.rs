@@ -805,6 +805,7 @@ impl AudioPipeline {
 
     /// Run the VAD-driven audio processing pipeline
     pub async fn run(mut self) -> Result<()> {
+        super::review_audio::reset(self.sample_rate);
         info!("VAD-driven audio pipeline started - segments sent in real-time based on speech detection");
 
         // CRITICAL FIX: Continue processing until channel is closed, not based on recording state
@@ -869,6 +870,7 @@ impl AudioPipeline {
                             // System audio at natural levels
                             // Previous 2x gain was causing excessive limiting/distortion
                             let mixed_with_gain = mixed_clean;
+                            super::review_audio::push(&mixed_with_gain);
 
                             // Cloud streaming receives mixed windows once, including silence.
                             if self.continuous_transcription {

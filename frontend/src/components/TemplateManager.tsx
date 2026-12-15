@@ -28,6 +28,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { BentoCard } from '@/components/design-system/BentoGrid';
+import {FreeTemplateEditor,type TemplateDraft} from './FreeTemplateEditor';
+import {templatePreferences} from '@/lib/template-preferences';
+import type {FreeTemplate} from '@/lib/template-files';
 
 export interface TemplateSection {
   title: string;
@@ -37,6 +40,7 @@ export interface TemplateSection {
 }
 
 export interface FullTemplateItem {
+  free?:FreeTemplate|null;
   id: string;
   name: string;
   description: string;
@@ -54,6 +58,10 @@ const EMPTY_SECTION = (): TemplateSection => ({
 });
 
 export function TemplateManager() {
+  const [studio,editFree]=useState<TemplateDraft>();
+  const [filter,choose]=useState('全部');
+  const [query,search]=useState('');
+  const [preferences,reloadPreferences]=useState(templatePreferences);
   const [templates, setTemplates] = useState<FullTemplateItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -185,8 +193,10 @@ export function TemplateManager() {
   };
 
   const handleDeleteOrReset = async (tpl: FullTemplateItem) => {
+    if(!window.confirm(tpl.isBuiltin?'确认恢复内置版本？':'确认删除模板及所保存的样例？'))return;
     try {
       await invoke('api_delete_custom_template', { id: tpl.id });
+      if(preferences.preferred===tpl.id && !tpl.isBuiltin){localStorage.removeItem('default-summary-template');reloadPreferences(templatePreferences());}
       toast.success(tpl.isBuiltin ? `已恢复「${tpl.name}」为系统默认` : `已删除自定义模板「${tpl.name}」`);
       window.dispatchEvent(new Event('templates-updated'));
       await fetchTemplates();
@@ -196,6 +206,7 @@ export function TemplateManager() {
   };
 
   const handleExportDownload = async (tpl: FullTemplateItem) => {
+    if(tpl.free?.reference && !window.confirm('导出的 JSON 包含历史样例及已保留的原件，请勿随意分享。继续？'))return;
     try {
       const json = await invoke<string>('api_export_template', { id: tpl.id });
       const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
@@ -216,6 +227,7 @@ export function TemplateManager() {
   };
 
   const handleCopyJson = async (tpl: FullTemplateItem) => {
+    if(tpl.free?.reference && !window.confirm('复制内容包含历史样例及已保留的原件，确认写入剪贴板？'))return;
     try {
       const json = await invoke<string>('api_export_template', { id: tpl.id });
       await navigator.clipboard.writeText(json);
@@ -286,29 +298,35 @@ export function TemplateManager() {
         <div className="flex items-start gap-2.5">
           <LayoutTemplate className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-foreground">纪要模板管理（自定义 / 导入导出）</h3>
+            <h3 className="text-sm font-semibold text-foreground">模板中心</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              可自由新建、改写内置模板，或导出 JSON 分享给同事；导入支持标准 JSON 与 Markdown 提纲（# 模板名 + ## 栏目）。
+              导入 Word、PDF、Markdown 或文本。可让 AI 提炼写法，也可直接参考样例。手选优先于专题，专题优先于全局默认。
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={()=>editFree({mode:'extract'})}>AI 提炼 / 创建</Button>
+          <Button size="sm" variant="outline" onClick={()=>editFree({mode:'reference'})}>导入样例直接参考</Button>
+          <Button size="sm" variant="outline" onClick={()=>editFree({mode:'write'})}>自由 Markdown</Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setImportOpen(true)}>
             <FolderInput className="mr-1.5 h-3.5 w-3.5" />
-            导入模板
+            导入 JSON / 旧提纲
           </Button>
           <Button type="button" size="sm" onClick={openCreate}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />
-            新建模板
+            固定章节模板
           </Button>
         </div>
       </div>
 
+      {studio && <FreeTemplateEditor draft={studio} close={()=>editFree(undefined)} refresh={async()=>{choose('我的模板');search('');await fetchTemplates();}}/>}
+      <div className="mb-3 flex flex-wrap gap-2">{['全部','我的模板','内置模板','最近使用'].map(label=><Button key={label} size="sm" variant={filter===label?'secondary':'ghost'} onClick={()=>choose(label)}>{label}</Button>)}
+        <Input type="search" className="h-9 min-w-32 flex-1" value={query} onChange={event=>search(event.target.value)} placeholder="搜索模板"/></div>
       {loading ? (
         <p className="py-4 text-center text-xs text-muted-foreground">正在加载模板库…</p>
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {templates.map((tpl) => (
+          {templates.filter(item=>item.name.toLowerCase().includes(query.trim().toLowerCase()) && (filter==='全部'||(filter==='我的模板' && (item.isCustom||item.isOverridden))||(filter==='内置模板' && item.isBuiltin)||(filter==='最近使用' && preferences.recent.includes(item.id)))).sort((left,right)=>filter==='最近使用'?preferences.recent.indexOf(left.id)-preferences.recent.indexOf(right.id):0).map((tpl) => (
             <div
               key={tpl.id}
               className="flex flex-col justify-between rounded-xl border border-border/65 bg-secondary/30 p-3.5 transition-colors hover:border-primary/35"
@@ -316,6 +334,7 @@ export function TemplateManager() {
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-sm font-semibold text-foreground">{tpl.name}</span>
+                  {preferences.preferred===tpl.id && <span className="text-xs text-primary">默认</span>}
                   {tpl.isCustom && (
                     <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
                       自定义
@@ -348,17 +367,21 @@ export function TemplateManager() {
                   size="sm"
                   variant="ghost"
                   className="h-7 px-2 text-[11px]"
-                  onClick={() => openEdit(tpl)}
+                  onClick={() => tpl.free?editFree({item:tpl,mode:tpl.free.reference?'reference':'write'}):openEdit(tpl)}
                 >
                   <Pencil className="mr-1 h-3 w-3" />
-                  编辑
+                  {tpl.free?'预览 / 编辑 / 试写':'编辑'}
                 </Button>
+                <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={()=>{
+                  localStorage.setItem('default-summary-template',preferences.preferred===tpl.id?'auto':tpl.id);
+                  reloadPreferences(templatePreferences());window.dispatchEvent(new Event('templates-updated'));
+                }}>{preferences.preferred===tpl.id?'取消默认':'设为默认'}</Button>
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
                   className="h-7 px-2 text-[11px]"
-                  onClick={() => openClone(tpl)}
+                  onClick={() => tpl.free?editFree({item:tpl,clone:true,mode:tpl.free.reference?'reference':'write'}):openClone(tpl)}
                 >
                   <Copy className="mr-1 h-3 w-3" />
                   复制新建

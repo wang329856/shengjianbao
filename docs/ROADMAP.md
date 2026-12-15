@@ -4,7 +4,7 @@
 
 ## 已发布
 
-以 [v0.12.1](https://github.com/wang329856/shengjianbao/releases/tag/v0.12.1) 为准。
+以 [v0.15.0](https://github.com/wang329856/shengjianbao/releases/tag/v0.15.0) 为准。
 
 - **录制与导入**　可同时采集麦克风与电脑声音，也可以导入已有音频。
 - **转写与校对**　支持本地和联网转写、CAM++ 说话人分组、原文搜索、回听、修改和重新转写。
@@ -14,11 +14,19 @@
 - **回听与精校**　显示模型置信度或未评分标记。优化转写时可同时精校说话人，支持撤销最近一次优化。
 - **应用更新**　在「关于生煎包」检查 GitHub 稳定版，安装前验证文件大小、摘要和 Ed25519 签名。
 
-## 正在开发
+## v0.15.0 · 自由模板与会中校对
 
-下一版正在筹备，下方计划尚未发布。实际功能以 [Releases](https://github.com/wang329856/shengjianbao/releases) 为准。
+**自由模板**　在「设置 → 智能纪要 → 模板中心」导入 DOCX、PDF、MD 或 TXT。可直接参考一份样例、用一至三份样例提炼可编辑的 Markdown，或只描述要求来创建。使用已保存会议试写不会覆盖正式纪要。手选优先于专题和全局默认。保留旧版固定章节与 JSON 交换。
 
-## 后续更新计划 · v0.13.0（拟）
+**长篇提炼**　智能、精简、深度、仅格式四种偏好；合并同类占位表格行，检查雷同段落及历史事实。按需自动精炼一次（可关闭），也可用自然语言改稿、切回上一稿。模板的建议字数不限制正式纪要的篇幅。
+
+**稳定性**　会中按新增定稿量调整校对间隔，支持筛选风险、恢复校对草稿；更新支持进度、失败后重试及跳过此版本。
+
+**实时纪要**　按场授权后，使用当前纪要模型分批整理新增定稿。草稿与正式纪要分开，可在会议详情继续检查。暂停录音可回听最近 3 分钟内的短段。
+
+**智能词库**　会前、会中和会后共用一份本场用词。预览按本场、专题、全局分组，可搜索和本场排除；百炼按 5、4、3 分级使用正确写法。会中新增词只供后续校对，不更新进行中的百炼任务。
+
+**专题记忆**　采纳短词纠错后本场记住，手动编辑产生的候选需确认；可主动记入专题或全局。开启本地关键词匹配后，会中推荐专题，保存或导入时自动归类，手选优先。不会自动学习历史全文。
 
 **AI 校对风险提示**　与实时纠错配合，即使转写模型未提供置信度，也能帮助用户找到值得回听的段落。
 
@@ -33,18 +41,18 @@
 
 | 使用场景 | 可以探索的方向 |
 | --- | --- |
-| 讨论持续很久，想知道已有结论 | 会中滚动整理纪要、从纪要条目跳到原声 |
-| 人名和项目术语常被听错 | 扩展专题词表的适用范围、专有名词纠错 |
+| 讨论持续很久，想知道已有结论 | 从纪要条目跳到原声、专题内跨会议问答 |
+| 团队有自己的纪要格式 | 扩展复杂版式、扫描件与更多文档类型支持 |
 | 看共享屏幕时不想切窗口 | 独立悬浮字幕、多语言与双语字幕 |
 | 会议室同时接入远程参会者 | 混合会议回声处理 |
 | 会后向不同团队分发记录 | 更多导出格式与内容选择 |
 
 ## English
 
-**Shipped through v0.12.1** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
+**Shipped through v0.15.0** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
 
-**In development** — The next release is in preparation. The plans below have not shipped.
+**New in v0.15.0** — Import DOCX, PDF, Markdown or text. Generate an editable template from examples, use a direct reference, or write Markdown from scratch. Trial runs do not overwrite saved minutes. Preview meeting, topic and global terms before recording. Opt in separately for Bailian hotwords and incremental drafts and review.
 
-**Planned for v0.13.0 (tentative)** — Each segment will use one dot. It shows the transcription model’s confidence when available, otherwise the AI review risk, or a hollow gray circle if neither is available. Hover or focus to see the source and either a confidence percentage or a risk level with reasons. AI review uses topic glossaries, meeting context, homophones and unusual phrasing. Replay the audio, accept a suggestion or dismiss it during or after a meeting. Manual edits are preserved.
+**One dot per segment** — The dot shows transcription confidence when available, otherwise AI review risk with a reason, or a hollow gray circle if neither is available. AI risk is not a confidence percentage.
 
-**Ideas under consideration** — Live minutes, links from decisions to audio, broader glossary support, name corrections, floating bilingual captions, echo handling and more export options. These ideas have no committed schedule. [Tell us what you need](https://github.com/wang329856/shengjianbao/issues/new).
+**Ideas under consideration** — Links from decisions to audio, cross-meeting questions, more template formats, floating bilingual captions, echo handling and more export options. These ideas have no committed schedule. [Tell us what you need](https://github.com/wang329856/shengjianbao/issues/new).

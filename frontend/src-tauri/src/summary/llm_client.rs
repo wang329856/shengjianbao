@@ -375,6 +375,39 @@ pub(crate) async fn generate_summary(
     app_data_dir: Option<&PathBuf>,
     cancellation_token: Option<&CancellationToken>,
 ) -> Result<LlmCompletion, String> {
+    generate_with_pdf(None, client, provider, model_name, api_key, system_prompt, user_prompt,
+        ollama_endpoint, custom_openai_endpoint, max_tokens, temperature, top_p, reasoning_protocol,
+        reasoning_effort, app_data_dir, cancellation_token).await
+}
+
+#[test]
+fn pdf_is_attached_to_the_user_message_only() {
+    for (provider,kind) in [(LLMProvider::OpenAI,"file"),(LLMProvider::Claude,"document")] {
+        let mut body=serde_json::json!({"messages":[{"content":"system"},{"content":"原文"}]});
+        attach_reference(&mut body,&provider,"JVBERi0=","原文").unwrap();
+        assert_eq!(body["messages"][0]["content"],"system");
+        assert_eq!(body["messages"][1]["content"][0]["type"],kind);
+        assert_eq!(body["messages"][1]["content"][1]["text"],"原文");
+    }
+}
+
+fn attach_reference(body:&mut serde_json::Value,provider:&LLMProvider,pdf:&str,prompt:&str) -> Result<(), String> {
+    let attachment=match provider {
+        LLMProvider::Claude => serde_json::json!({"type":"document","source":{"type":"base64","media_type":"application/pdf","data":pdf}}),
+        LLMProvider::OpenAI => serde_json::json!({"type":"file","file":{"filename":"reference.pdf","file_data":format!("data:application/pdf;base64,{pdf}")}}),
+        _=>return Err("该模型接口不支持原件，请使用提取文本".into()),
+    };
+    let message=body["messages"].as_array_mut().and_then(|list|list.last_mut()).ok_or("模型消息为空")?;
+    message["content"]=serde_json::json!([attachment,{"type":"text","text":prompt}]);
+    Ok(())
+}
+
+pub(crate) async fn generate_with_pdf(
+    pdf:Option<&str>, client:&Client, provider:&LLMProvider, model_name:&str, api_key:&str,
+    system_prompt:&str, user_prompt:&str, ollama_endpoint:Option<&str>, custom_openai_endpoint:Option<&str>,
+    max_tokens:Option<u32>, temperature:Option<f32>, top_p:Option<f32>, reasoning_protocol:Option<&str>,
+    reasoning_effort:Option<&str>, app_data_dir:Option<&PathBuf>, cancellation_token:Option<&CancellationToken>,
+) -> Result<LlmCompletion, String> {
     // Check if cancelled before starting
     if let Some(token) = cancellation_token {
         if token.is_cancelled() {
@@ -492,7 +525,7 @@ pub(crate) async fn generate_summary(
     );
 
     // Build request body based on provider
-    let request_body = if provider != &LLMProvider::Claude {
+    let mut request_body = if provider != &LLMProvider::Claude {
         build_configured_openai_compat_chat_body(
             provider,
             model_name,
@@ -519,6 +552,9 @@ pub(crate) async fn generate_summary(
         })
     };
 
+    if let Some(data)=pdf.filter(|_|matches!(provider, LLMProvider::OpenAI|LLMProvider::Claude)) {
+        attach_reference(&mut request_body,provider,data,user_prompt)?;
+    }
     info!(
         "🐞 LLM Request to {}: model={}",
         provider_name(provider),
@@ -770,6 +806,33 @@ mod tests {
         assert!(reasoning_body(endpoint, Some("openai"), Some("max")).is_err());
         assert!(reasoning_body(endpoint, Some("invalid"), None).is_err());
         assert!(reasoning_body(endpoint, None, Some("invalid")).is_err());
+    }
+
+    #[tokio::test]
+    async fn final_summary_uses_free_template_with_text_fallback() {
+        use crate::summary::processor::{generate_meeting_summary, SummaryDetail};
+        let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let endpoint=format!("http://{}",listener.local_addr().unwrap());
+        let server=tokio::spawn(async move {
+            let (mut stream,_)=listener.accept().await.unwrap();
+            let body=request_json(&read_http_request(&mut stream).await);
+            let messages=&body["messages"];
+            assert!(messages[0]["content"].as_str().unwrap().contains("不得沿用"));
+            let user=messages[1]["content"].as_str().unwrap();
+            assert!(user.contains("|事项|日期|") && user.contains("周五试运行"));
+            assert!(!user.contains("JVBER"));
+            let response=json!({"choices":[{"message":{"content":"## 决定\n周五试运行"}}]}).to_string();
+            let reply=format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",response.len(),response);
+            stream.write_all(reply.as_bytes()).await.unwrap();
+        });
+        let raw=json!({"name":"排期","description":"测试","free":{"reference":true,"markdown":"|事项|日期|","pdf":"JVBERi0="}});
+        let template=crate::summary::templates::validate_and_parse_template(&raw.to_string()).unwrap();
+        let summary=timeout(Duration::from_secs(5),generate_meeting_summary(
+            &Client::new(),&LLMProvider::CustomOpenAI,"fixture","","本次决定周五试运行","","free_fixture",&template,
+            40000,None,Some(&endpoint),None,None,None,None,None,None,None,Some("zh"),None,SummaryDetail::Normal
+        )).await.unwrap().unwrap();
+        server.await.unwrap();
+        assert_eq!(summary.final_markdown,"## 决定\n周五试运行");
     }
 
     #[tokio::test]

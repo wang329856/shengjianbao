@@ -6,6 +6,7 @@
 
 // Database schema interfaces
 export interface MeetingMetadata {
+  review?:import('@/lib/meeting-review').ReviewBook;
   meetingId: string;          // Primary key: "meeting-{timestamp}"
   title: string;              // Meeting title
   startTime: number;          // Unix timestamp (ms)
@@ -107,9 +108,13 @@ class IndexedDBService {
       const store = transaction.objectStore('meetings');
 
       await new Promise<void>((resolve, reject) => {
-        const request = store.put(metadata);
-        request.onsuccess = () => resolve();
-        request.onerror = () => reject(request.error);
+        const request = store.get(metadata.meetingId);
+        request.onsuccess = () => {
+          const latest=request.result as MeetingMetadata|undefined;
+          store.put(latest?{...metadata,review:latest.review,savedToSQLite:latest.savedToSQLite,transcriptCount:latest.transcriptCount}:metadata);
+        };
+        transaction.oncomplete=()=>resolve();
+        transaction.onabort=()=>reject(transaction.error);
       });
     } catch (error) {
       console.warn('Failed to save meeting metadata to IndexedDB:', error);
@@ -170,6 +175,20 @@ class IndexedDBService {
   /**
    * Mark meeting as saved to SQLite
    */
+  async checkpointReview(meetingId:string,review:NonNullable<MeetingMetadata['review']>) {
+    if (!this.db) await this.init();
+    const transaction=this.db!.transaction('meetings','readwrite');
+    const store=transaction.objectStore('meetings');
+    return new Promise<void>((resolve,reject)=>{
+      const request=store.get(meetingId);
+      request.onsuccess=()=>{
+        if (request.result && !request.result.savedToSQLite) store.put({...request.result,review});
+      };
+      transaction.oncomplete=()=>resolve();
+      transaction.onabort=()=>reject(transaction.error);
+    });
+  }
+
   async markMeetingSaved(meetingId: string): Promise<void> {
     try {
       if (!this.db) await this.init();
@@ -183,6 +202,7 @@ class IndexedDBService {
           const meeting = getRequest.result;
           if (meeting) {
             meeting.savedToSQLite = true;
+            delete meeting.review;
             meeting.lastUpdated = Date.now();
             const putRequest = store.put(meeting);
             putRequest.onsuccess = () => resolve();

@@ -14,6 +14,7 @@ pub struct Topic {
 #[derive(Deserialize)]
 #[serde(tag="action")]
 pub enum Change {
+    Preferences { words: String, automatic: bool },
     Save { topic: Topic },
     Remove { id: String },
     Assign { meetings: Vec<String>, id: String },
@@ -27,6 +28,10 @@ pub async fn notebooks(state: tauri::State<'_, AppState>, change: Option<Change>
 async fn apply(pool: &SqlitePool, change: Option<Change>) -> anyhow::Result<serde_json::Value> {
     let mut transaction = pool.begin().await?;
     match change {
+        Some(Change::Preferences{words,automatic}) => {
+            anyhow::ensure!(words.len()<=8192,"词库过长");
+            sqlx::query("INSERT OR REPLACE INTO review_preferences VALUES(1,?,?)").bind(words).bind(automatic).execute(&mut *transaction).await?;
+        }
         Some(Change::Save {topic}) => {
             anyhow::ensure!(!topic.id.is_empty() && topic.words.len() <= 8192, "专题或词库无效");
             if let Some(parent) = &topic.parent {
@@ -52,8 +57,25 @@ async fn apply(pool: &SqlitePool, change: Option<Change>) -> anyhow::Result<serd
     }
     let topics:Vec<Topic> = sqlx::query_as("SELECT * FROM notebook_topics ORDER BY name").fetch_all(&mut *transaction).await?;
     let links:Vec<(String,String)> = sqlx::query_as("SELECT meeting,topic FROM meeting_topics").fetch_all(&mut *transaction).await?;
+    let (global,automatic):(String,bool)=sqlx::query_as("SELECT words,auto_topic FROM review_preferences WHERE id=1")
+        .fetch_optional(&mut *transaction).await?.unwrap_or_default();
     transaction.commit().await?;
-    Ok(serde_json::json!({"topics":topics,"links":links.into_iter().collect::<std::collections::HashMap<_,_>>() }))
+    Ok(serde_json::json!({"topics":topics,"global":global,"automatic":automatic,"links":links.into_iter().collect::<std::collections::HashMap<_,_>>() }))
+}
+
+#[tauri::command]
+pub async fn meeting_review(state: tauri::State<'_, AppState>, meeting_id:String, content:Option<String>) -> Result<Option<String>,String> {
+    let pool=state.db_manager.pool();
+    if let Some(data)=content {
+        if data.len()>4_194_304 {return Err("校对记录过大".into());}
+        if data.is_empty() {
+            sqlx::query("DELETE FROM meeting_review WHERE meeting_id=?").bind(meeting_id).execute(pool).await.map_err(|error|error.to_string())?;
+        } else {
+            sqlx::query("INSERT OR REPLACE INTO meeting_review VALUES(?,?)").bind(meeting_id).bind(data).execute(pool).await.map_err(|error|error.to_string())?;
+        }
+        return Ok(None);
+    }
+    sqlx::query_scalar("SELECT content FROM meeting_review WHERE meeting_id=?").bind(meeting_id).fetch_optional(pool).await.map_err(|error|error.to_string())
 }
 
 #[tokio::test]
@@ -61,6 +83,10 @@ async fn topic_deletion_and_batch_rollback_preserve_notes() {
     let pool = SqlitePool::connect("sqlite::memory:").await.unwrap();
     sqlx::raw_sql("CREATE TABLE meetings(id TEXT PRIMARY KEY); CREATE TABLE transcripts(meeting_id TEXT); INSERT INTO meetings VALUES('note');").execute(&pool).await.unwrap();
     sqlx::raw_sql(include_str!("../migrations/20261215000000_notebooks.sql")).execute(&pool).await.unwrap();
+    sqlx::raw_sql(include_str!("../migrations/20261215000001_meeting_review.sql")).execute(&pool).await.unwrap();
+    assert_eq!(apply(&pool,None).await.unwrap()["automatic"],false);
+    apply(&pool,Some(Change::Preferences{words:"全局词".into(),automatic:true})).await.unwrap();
+    assert_eq!(apply(&pool,None).await.unwrap()["global"],"全局词");
     let save = |name:&str,parent:Option<&str>| Change::Save{topic:Topic{id:name.into(),name:name.into(),parent:parent.map(String::from),template:String::new(),words:String::new()}};
     apply(&pool,Some(save("root",None))).await.unwrap();
     apply(&pool,Some(save("child",Some("root")))).await.unwrap();

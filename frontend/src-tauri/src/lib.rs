@@ -636,6 +636,8 @@ pub fn run() {
             audio::transcription::diarization::diarize_meeting,
             audio::retranscription::optimization_snapshot,
             notebooks::notebooks,
+            audio::review_audio::replay_recent,
+            notebooks::meeting_review,
             updates::check_release,
             updates::install_release,
             audio::transcription::diarization::has_diarization_undo,

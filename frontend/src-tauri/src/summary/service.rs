@@ -217,6 +217,7 @@ impl SummaryService {
         model_name: String,
         custom_prompt: String,
         template_id: String,
+        template: templates::Template,
         summary_language: Option<String>,
         detail: SummaryDetail,
     ) {
@@ -383,14 +384,6 @@ impl SummaryService {
             info!("📝 Detected transcript summary language: {}", code);
         }
 
-        let template = match templates::get_template(&template_id) {
-            Ok(template) => template,
-            Err(e) => {
-                let err_msg = format!("Failed to load template '{}': {}", template_id, e);
-                Self::fail_and_cleanup(&pool, &meeting_id, started_at, &err_msg).await;
-                return;
-            }
-        };
         let client = reqwest::Client::new();
         let result = generate_meeting_summary(
             &client,

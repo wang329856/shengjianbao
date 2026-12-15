@@ -11,7 +11,7 @@ import { Button } from './ui/button';
 import { formatEnvironmentMarkdown, type DiagnosticEnvironment } from '@/lib/model-diagnostics';
 
 export function About() {
-  const [version, setVersion] = useState('0.12.1');
+  const [version, setVersion] = useState('0.15.0');
   const [copyingEnv, setCopyingEnv] = useState(false);
   const [copiedEnv, setCopiedEnv] = useState(false);
 

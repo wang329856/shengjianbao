@@ -13,12 +13,12 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.12.1/Shengjian_0.12.1_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.15.0/Shengjian_0.15.0_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
   · <a href="#your-first-meeting">Quick start</a> · <a href="docs/中文使用指南.md">Guide (中文)</a> · <a href="README.md">简体中文</a><br>
-  <sub>v0.12.1 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.12.1">Release notes and checksums</a></sub>
+  <sub>v0.15.0 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.15.0">Release notes and checksums</a></sub>
 </p>
 
-> **v0.12.1** · Group recurring meetings by topic, reuse a glossary and template, and replay low-confidence segments. **Upgrading from v0.11.4? Download and run the installer once.**
+> **v0.15.0 · Write minutes in your team’s style.** Turn up to three examples into a template and try it on another meeting without overwriting saved minutes. On v0.12.1, use 关于生煎包 → 检查更新.
 
 ![A weekend market team records a conversation, corrects a sentence, checks a deadline and asks the assistant a question](docs/demo/overview.gif)
 
@@ -32,10 +32,22 @@ Xiaomai offers to send the menu at ten on Friday. At **00:24**, A-Qing suggests 
 
 ### Meeting again next week?
 
+Open 设置 → 智能纪要 → 模板中心. No samples? Describe what you need: **“Start with decisions, then list tasks, owners and deadlines in a table. Mark missing deadlines as unconfirmed.”**
+
+| What you need | Where to start |
+| :--- | :--- |
+| A reusable format | **AI 提炼** · Import 1–3 sanitized DOCX, PDF, Markdown or TXT examples. Choose smart, concise, detailed or format-only extraction. Revise in plain language or return to the previous draft. |
+| One reference document | **直接参考** · Save a sample and confirm before generation. If you keep the original PDF, the OpenAI or Claude endpoint also receives the entire file. |
+| Your own headings and tables | **自由编写** · Write Markdown, preview it and try it on a saved meeting. A manual selection takes priority over topic and global defaults. |
+
+### From names to review notes
+
 1. **Group the series.** In 会议笔记库 create a topic and subtopic, move several meetings at once and choose a template. Deleting a topic keeps the meetings and audio.
-2. **Check names before the call.** With official Bailian streaming, open 百炼热词 to preview the deduplicated list. Only terms approved for this session are sent. Audio sharing follows your transcription settings separately.
-3. **Replay uncertain lines first.** Under 设置 → 通用与外观 → 转写置信度提示 choose 仅低于 80% to show only low-confidence markers. No text is hidden. In the full view, a hollow gray circle means unscored, not incorrect.
+2. **Check names before the call.** Preview meeting, topic and global terms in 智能词库. Approve Bailian hotwords and AI review separately. New terms do not change a Bailian stream already in progress.
+3. **Review as you go.** Opt in to 实时纪要与校对 for each meeting. Pause recording to replay short segments from the last three minutes. Accept or dismiss suggestions individually. Live drafts stay separate from final minutes.
 4. **Keep your minutes.** Choose 优化转写 to replace the transcript and optionally refine speakers on this PC. Existing minutes stay unchanged. Only the last run can be undone, so back up subsequent edits first.
+
+**What does the dot mean?** It shows speech recognition confidence when available, otherwise an AI review risk level if available. Hover to check the source. A hollow gray dot means neither is available. Risk is not a percentage.
 
 ### During the meeting
 
@@ -84,10 +96,10 @@ Install manually from v0.11.4 or earlier. Then use 关于生煎包 → 检查更
 The update signature is not a Windows Authenticode signature. Windows may show an unknown publisher. For manual installation download the `.exe`; you do not need to open the `.sig`. In PowerShell, from your download folder, run:
 
 ```powershell
-Get-FileHash .\Shengjian_0.12.1_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.15.0_x64-setup.exe -Algorithm SHA256
 ```
 
-Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.12.1/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
+Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.15.0/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
 
 </details>
 
@@ -126,6 +138,8 @@ These are starting points from the model picker. Available memory, drivers and o
 | :--- | :--- |
 | Audio | Local retention depends on recording settings. Cloud transcription may send a stream, chunks or an entire file. |
 | Text | Built-in models process text locally. A remote service may receive transcripts, context, templates and questions. |
+| Samples | Files are parsed locally. Extraction and trials use the selected model. Editing extracted text does not redact a retained PDF. |
+| Live review | With permission, a remote model may receive finalized segments, speakers, previous notes and glossary entries, without audio. |
 | Voice features | CAM++ groups voices on your PC even when a cloud service receives audio for transcription. |
 | API keys | Built-in models need none. The desktop app stores service keys using Windows DPAPI for the current user and uses them to authenticate requests. |
 

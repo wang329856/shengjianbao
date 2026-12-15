@@ -302,6 +302,9 @@ pub(crate) fn report_system_prompt(
     detail: SummaryDetail,
 ) -> String {
     let guidance = generation_guidance(language, detail);
+    if let Some(free)=&template.free {
+        return format!("{}\n{}",free.guidance(),guidance);
+    }
     if template_id == "auto" {
         return format!(
             r#"You are an expert at summarizing source material. {guidance}
@@ -652,7 +655,11 @@ pub(crate) async fn generate_meeting_summary(
             final_user_prompt.push_str(custom_prompt);
             final_user_prompt.push_str("\n</user_context>");
         }
-        let completion = generate_summary(
+        if let Some(free)=&template.free {
+            final_user_prompt.push_str(&free.reference_data());
+        }
+        let completion = super::llm_client::generate_with_pdf(
+            template.free.as_ref().and_then(|free| free.pdf.as_deref()),
             client,
             provider,
             model_name,
@@ -947,6 +954,18 @@ mod tests {
         assert_eq!(cleaned.markdown, markdown);
         assert!(!cleaned.reasoning_stripped);
         assert_eq!(clean_llm_markdown_detailed(markdown).markdown, markdown);
+    }
+
+    #[test]
+    fn free_template_preserves_tables_without_imposing_sections() {
+        let markdown="## 一、核定\n|项目|说明|\n|---|---|\n";
+        let raw=serde_json::json!({"name":"公文","description":"测试","free":{"markdown":markdown,"reference":false}});
+        let template=crate::summary::templates::loader::parse_import_template(&raw.to_string()).unwrap();
+        let prompt=report_system_prompt("custom",&template,"Chinese",SummaryDetail::Normal);
+        assert!(!prompt.contains("<template>"));
+        assert!(prompt.contains("自由 Markdown"));
+        assert_eq!(serde_json::to_value(&template).unwrap()["free"]["markdown"],markdown);
+        assert!(template.free.as_ref().unwrap().reference_data().contains("|项目|说明|"));
     }
 
     #[test]

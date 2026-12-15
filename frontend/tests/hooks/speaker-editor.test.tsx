@@ -114,6 +114,10 @@ test('rendered segment editor chooses existing speaker or clears assignment with
 });
 
 const originalRecording = { ...await import('../../src/contexts/RecordingStateContext') };
+const originalConfig = { ...await import('../../src/contexts/ConfigContext') };
+const modelConfigMock = () => ({ ...originalConfig, useConfig: () => ({ modelConfig: { provider: 'builtin-ai', model: 'fixture' } }) });
+beforeEach(() => { mock.module('../../src/contexts/ConfigContext', modelConfigMock); });
+afterAll(() => { mock.module('../../src/contexts/ConfigContext', () => originalConfig); });
 const originalVirtualView = { ...await import('../../src/components/VirtualizedTranscriptView') };
 const originalButtons = { ...await import('../../src/components/MeetingDetails/TranscriptButtonGroup') };
 let backgroundRecording = false;

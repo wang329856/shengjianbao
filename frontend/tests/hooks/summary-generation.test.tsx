@@ -46,6 +46,7 @@ const response = (overrides: Partial<SummaryProcessResponse> = {}): SummaryProce
   data: null, error: null, meetingName: 'Meeting A', ...overrides,
 });
 let configuredModel = 'test';
+let withReference=false;
 let configuredDetail: 'detailed' | 'normal' | 'concise' | undefined;
 let state: ReturnType<typeof useSummaryGeneration>;
 function Status({ initialSummary, meetingId = 'meeting-a' }: {
@@ -54,6 +55,7 @@ function Status({ initialSummary, meetingId = 'meeting-a' }: {
   const [summary, setAiSummary] = useState<MeetingSummary | null>(() => parseSummaryContent(initialSummary.data));
   const [title, updateMeetingTitle] = useState('Original title');
   state = useSummaryGeneration({
+    reference:withReference?{id:'daily_standup',name:'样例',description:'参考',reference:true}:undefined,
     detailLevel: configuredDetail,
     meeting: { id: meetingId, created_at: '2026-09-01T00:00:00Z' },
     transcripts: [], modelConfig: { provider: 'ollama', model: configuredModel, whisperModel: 'base' },
@@ -77,6 +79,7 @@ beforeEach(() => {
   mock.module('sonner', () => ({ toast: { info: notify, error: notify, success: notify, warning: notify } }));
   renderer = undefined as unknown as ReactTestRenderer;
   configuredModel = 'test';
+  withReference=false;
   configuredDetail = undefined;
   timers.clear(); notify.mockClear(); invoke.mockClear();
   getSummary = async () => response();
@@ -92,6 +95,16 @@ afterEach(async () => {
   globalThis.setInterval = realSetInterval;
   globalThis.clearInterval = realClearInterval;
   globalThis.window = realWindow;
+});
+test('历史样例在实际发起纪要前确认，拒绝不提交，再次允许才发出',async()=>{
+  withReference=true;
+  globalThis.window.confirm=()=>false;
+  await show(response({status:'completed',start:null}));
+  await act(async()=>{await state.handleGenerateSummary();});
+  expect(invoke.mock.calls.filter(([command])=>command==='api_process_transcript')).toHaveLength(0);
+  globalThis.window.confirm=()=>true;
+  await act(async()=>{await state.handleGenerateSummary();});
+  expect(invoke.mock.calls.find(([command])=>command==='api_process_transcript')?.[1]?.referenceApproved).toBe(true);
 });
 async function show(initialSummary: SummaryProcessResponse | null, meetingId = 'meeting-a') {
   await act(async () => {

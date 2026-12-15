@@ -1,5 +1,6 @@
 "use client";
 import { TopicPicker } from '@/components/Notebooks';
+import { useMeetingReview } from '@/components/MeetingReview';
 
 import { Transcript, TranscriptSegmentData } from '@/types';
 import { useRecordingState } from '@/contexts/RecordingStateContext';
@@ -71,7 +72,8 @@ export function TranscriptPanel({
   const [query, setQuery] = useState('');
   const [speaker, setSpeaker] = useState<string | null>(null);
   const findButtonRef = useRef<HTMLButtonElement>(null);
-  const explorer = useTranscriptExplorer(meetingId ?? '', findOpen);
+  const [reviewOpen,setReviewOpen] = useState(false);
+  const explorer = useTranscriptExplorer(meetingId ?? '', findOpen || reviewOpen);
   const playback = useMeetingPlayback(meetingId ?? '', playbackDisabled);
   useEffect(() => { setEditingId(null); setTextEditingId(null); setFollowPlayback(true); setFindOpen(false); setQuery(''); setSpeaker(null); }, [meetingId]);
   const refresh = useCallback(async () => { explorer.reload(); await playback.reloadTimeline(); await onRefetchTranscripts?.(); }, [explorer.reload, playback.reloadTimeline, onRefetchTranscripts]);
@@ -104,6 +106,7 @@ export function TranscriptPanel({
     // Convert transcripts to segments for virtualization
     return transcripts.map(t => ({
       id: t.id,
+      sourceId: (t.recognition as {sourceId?:string}|null)?.sourceId,
       timestamp: t.audio_start_time ?? 0,
       endTime: t.audio_end_time,
       text: t.text,
@@ -117,6 +120,12 @@ export function TranscriptPanel({
   const displayedSegments = filtering ? matchedSegments : convertedSegments;
   const speakers = useMemo(() => transcriptSpeakers(explorer.segments), [explorer.segments]);
   const dialogSegments = filtering ? explorer.segments : convertedSegments;
+  const review = useMeetingReview({
+    id: meetingId, disabled: editingDisabled || !!explorer.error,
+    loading: explorer.loading || !reviewOpen, onSave: saveText, seek: seekSegment,
+    segments: reviewOpen || filtering ? explorer.segments : convertedSegments,
+  });
+  useEffect(() => setReviewOpen(review.open || review.running), [review.open,review.running]);
 
   // The complete timing index can point beyond the currently loaded page.
   // Fetch successive pages, respecting the pagination hook's 100ms debounce.
@@ -168,6 +177,8 @@ export function TranscriptPanel({
       </div>
 
       {meetingId && <div className="px-3 py-1"><TopicPicker meeting={meetingId}/></div>}
+      {review.panel}
+      {reviewOpen && explorer.error && <button onClick={explorer.reload} className="text-xs text-destructive">读取校对原文失败，点击重试</button>}
       {meetingId && <MeetingAudioPlayer playback={playback} follow={followPlayback} onFollowChange={setFollowPlayback} />}
 
       {findOpen && <TranscriptExplorer query={query} speaker={speaker} speakers={speakers}
@@ -183,10 +194,11 @@ export function TranscriptPanel({
         </div> :
         <VirtualizedTranscriptView
           segments={displayedSegments}
+          reviews={review.reviews}
           highlightQuery={filtering ? query : ''}
           onEditSpeaker={meetingId ? editSpeaker : undefined}
           onEditTranscript={meetingId ? editText : undefined}
-          onSaveTranscript={meetingId ? saveText : undefined}
+          onSaveTranscript={meetingId ? review.manualSave : undefined}
           speakerEditingDisabled={editingDisabled || editingId !== null || textEditingId !== null}
           onSeekSegment={meetingId ? seekSegment : undefined}
           knownTimestampIds={knownTimestampIds}
@@ -215,13 +227,18 @@ export function TranscriptPanel({
         onClose={() => setEditingId(null)} onComplete={refresh} />}
       {meetingId && textEditingId && <TranscriptEditDialog key={`${meetingId}:${textEditingId}`} meetingId={meetingId} transcriptId={textEditingId}
         disabled={editingDisabled} playbackTime={playback.src ? playback.currentTime : null}
-        onClose={() => setTextEditingId(null)} onComplete={refresh} />}
+        onClose={() => setTextEditingId(null)} onComplete={refresh} onEdited={review.edited} />}
       {/* Custom prompt input at bottom of transcript section */}
       {!isRecording && convertedSegments.length > 0 && (
         <details className="shrink-0 border-t border-border/70 bg-card/45 px-4 py-3">
           <summary className="cursor-pointer select-none text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
             补充纪要背景{customPrompt.trim() ? ' · 已填写' : '（可选）'}
           </summary>
+          {review.words.length>0 && <button type="button" className="mt-2 text-xs text-primary" onClick={()=>{
+            const prefix='词库参考（仅核对原文已有名称，不补充事实）：';
+            const lines=customPrompt.split('\n').filter(line=>!line.startsWith(prefix));
+            onPromptChange([...lines,prefix+review.words.join('、')].join('\n').trim());
+          }}>带入 {review.words.length} 个正确写法到下方背景 · 生成时随纪要发送</button>}
           <textarea
             aria-label="纪要背景"
             placeholder="补充纪要背景，例如参会者、专有名词、会议目标。人名或责任人不明确时请注明，不要要求模型猜测。"

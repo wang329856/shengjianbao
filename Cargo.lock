@@ -5533,10 +5533,11 @@ dependencies = [
 
 [[package]]
 name = "shengjian"
-version = "0.12.1"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "base64 0.22.1",
  "bytemuck",
  "bytes",
  "chrono",

@@ -29,6 +29,7 @@ export function useTranscriptExplorer(meetingId: string, enabled: boolean) {
           if (page.has_more && page.transcripts.length === 0) throw new Error('读取未完成，请重试');
           segments = [...segments, ...page.transcripts.map(row => ({
             id: row.id, text: row.text, speaker: row.speaker,
+            sourceId: (row.recognition as {sourceId?:string}|null)?.sourceId,
             timestamp: row.audio_start_time ?? 0, endTime: row.audio_end_time, confidence: row.confidence,
           }))];
           const loaded = segments;

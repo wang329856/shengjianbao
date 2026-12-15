@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useRecordingState } from './RecordingStateContext';
 import { transcriptService } from '@/services/transcriptService';
 import { recordingService } from '@/services/recordingService';
+import { startGlossary } from '@/components/Notebooks';
 import { indexedDBService } from '@/services/indexedDBService';
 import { invoke } from '@tauri-apps/api/core';
 import { mergeRecordingSnapshot, queueRecordingEdit, type RecordingTranscript } from '@/lib/live-transcripts';
@@ -126,6 +127,7 @@ export function TranscriptProvider({ children }: { children: ReactNode }) {
           try {
             // Generate unique meeting ID
             const meetingId = `meeting-${Date.now()}`;
+            startGlossary(meetingId);
             setCurrentMeetingId(meetingId);
 
             // Store in sessionStorage as fallback for markMeetingAsSaved

@@ -6,6 +6,7 @@ import { InlineTranscriptEditor, type InlineTranscriptChange } from './InlineTra
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { useTranscriptStreaming } from "@/hooks/useTranscriptStreaming";
 import { ConfidenceIndicator } from "./ConfidenceIndicator";
+import type { ReviewRow } from '@/lib/meeting-review';
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { RecordingStatusBar } from "./RecordingStatusBar";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +15,7 @@ import { TranscriptSegmentData } from "@/types";
 import { highlightTranscriptText } from '@/lib/transcript-explorer';
 
 export interface VirtualizedTranscriptViewProps {
+    reviews?: ReadonlyMap<string, ReviewRow>;
     /** Transcript segments to display */
     segments: TranscriptSegmentData[];
     /** Whether recording is in progress */
@@ -78,6 +80,7 @@ function cleanStopWords(text: string): string {
 
 // Memoized transcript segment component
 const TranscriptSegment = memo(function TranscriptSegment({
+    review,
     id,
     timestamp,
     text,
@@ -100,6 +103,7 @@ const TranscriptSegment = memo(function TranscriptSegment({
     timestamp: number;
     text: string;
     confidence?: number;
+    review?: ReviewRow;
     speaker?: string | null;
     isStreaming: boolean;
     showConfidence: boolean;
@@ -142,7 +146,7 @@ const TranscriptSegment = memo(function TranscriptSegment({
                     </TooltipTrigger>
                     <TooltipContent>{timestampKnown ? formatRecordingTime(timestamp) : '无定位时间'}</TooltipContent>
                 </Tooltip>
-                {showConfidence && <ConfidenceIndicator confidence={confidence}/>}
+                {showConfidence && <ConfidenceIndicator confidence={confidence} review={review}/>}
                 <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-center justify-between gap-2">
                         {onEditSpeaker ? (
@@ -188,6 +192,7 @@ const TranscriptSegment = memo(function TranscriptSegment({
 });
 
 export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps> = ({
+    reviews,
     segments,
     isRecording = false,
     isPaused = false,
@@ -413,6 +418,7 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
                                         text={getDisplayText(segment)}
                                         speaker={segment.speaker}
                                         confidence={segment.confidence}
+                                        review={reviews?.get(segment.id)}
                                         isStreaming={isStreaming}
                                         onEditSpeaker={onEditSpeaker}
                                         onEditTranscript={onEditTranscript}
@@ -480,6 +486,7 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
                                         text={getDisplayText(segment)}
                                         speaker={segment.speaker}
                                         confidence={segment.confidence}
+                                        review={reviews?.get(segment.id)}
                                         isStreaming={isStreaming}
                                         onEditSpeaker={onEditSpeaker}
                                         onEditTranscript={onEditTranscript}

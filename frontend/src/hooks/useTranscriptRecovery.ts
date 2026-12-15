@@ -8,6 +8,7 @@
 import { useState, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { indexedDBService, MeetingMetadata, StoredTranscript } from '@/services/indexedDBService';
+import {saveReview} from '@/services/reviewStore';
 import { storageService } from '@/services/storageService';
 import { applyPinnedSummaryLanguageToMeeting } from '@/lib/summary-language-preferences';
 import { toast } from 'sonner';
@@ -162,7 +163,7 @@ export function useTranscriptRecovery(): UseTranscriptRecoveryReturn {
 
       // 5. Convert StoredTranscripts to the format expected by storageService
       const formattedTranscripts = transcripts.map((t, index) => ({
-        id: t.id?.toString() || `${Date.now()}-${index}`,
+        id: t.segmentId ?? `seg_${t.sequenceId ?? t.sequence_id ?? index}`,
         text: t.text,
         speaker: t.speaker,
         timestamp: t.timestamp,
@@ -184,6 +185,7 @@ export function useTranscriptRecovery(): UseTranscriptRecoveryReturn {
       );
 
       const savedMeetingId = saveResponse.meeting_id;
+      if(metadata.review) await saveReview(savedMeetingId,false,metadata.review).catch(()=>toast.warning('原文已恢复，校对副本写入失败'));
 
       try {
         await applyPinnedSummaryLanguageToMeeting(savedMeetingId);

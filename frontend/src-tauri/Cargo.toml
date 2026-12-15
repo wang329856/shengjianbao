@@ -1,6 +1,6 @@
 [package]
 name = "shengjian"
-version = "0.12.1"
+version = "0.15.0"
 description = "生煎包 - 小包记陪你记下每场好会"
 authors = ["Sujith S"]
 license = "MIT"
@@ -63,6 +63,7 @@ sha2 = "0.10"
 
 
 [dependencies]
+base64 = "0.22"
 sha2 = "0.10"
 zip = "2.2"
 serde_json = "1.0"

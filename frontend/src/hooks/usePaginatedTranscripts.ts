@@ -33,6 +33,7 @@ interface UsePaginatedTranscriptsReturn {
 function convertTranscriptsToSegments(transcripts: Transcript[]): TranscriptSegmentData[] {
     return transcripts.map(t => ({
         id: t.id,
+        sourceId: (t.recognition as {sourceId?:string}|null)?.sourceId,
         timestamp: t.audio_start_time ?? 0,
         endTime: t.audio_end_time,
         text: t.text,

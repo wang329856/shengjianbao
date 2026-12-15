@@ -58,7 +58,9 @@ export default function PageContent({
   });
 
   // State
-  const [customPrompt, setCustomPrompt] = useState<string>('');
+  const [background, setBackground] = useState({id:meeting.id,text:''});
+  const customPrompt=background.id===meeting.id?background.text:'';
+  const setCustomPrompt=(text:string)=>setBackground({id:meeting.id,text});
   const isRecording = false;
   const [activeTab, setActiveTab] = useState<MeetingDetailsTab>('transcript');
 
@@ -120,6 +122,7 @@ export default function PageContent({
     modelConfig: modelConfig,
     isModelConfigLoading: isModelConfigLoading || !detailReady,
     selectedTemplate: templates.selectedTemplate,
+    reference: templates.reference,
     onMeetingUpdated,
     updateMeetingTitle: meetingData.updateMeetingTitle,
     setAiSummary: meetingData.setAiSummary,
@@ -165,6 +168,11 @@ export default function PageContent({
     }
 
     autoGenerationStartedMeetingIdRef.current = meeting.id;
+    if (templates.reference) {
+      onAutoGenerateComplete?.();
+      toast.info('当前模板含历史样例，已暂停自动生成，请在纪要面板手动确认。');
+      return;
+    }
     console.log(`🤖 Auto-generating summary with ${modelConfig.provider}/${modelConfig.model}...`);
     onAutoGenerateComplete?.();
     void summaryGeneration.handleGenerateSummary('');

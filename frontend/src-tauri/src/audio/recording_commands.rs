@@ -972,6 +972,7 @@ pub async fn stop_recording<R: Runtime>(
 
     // Set recording flag to false
     info!("🔍 Setting IS_RECORDING to false");
+    super::review_audio::reset(0);
     IS_RECORDING.store(false, Ordering::SeqCst);
     // IS_RECORDING_STOPPING is cleared by _stopping_guard on scope exit.
     if config.as_deref() == Some("meeting-api") {

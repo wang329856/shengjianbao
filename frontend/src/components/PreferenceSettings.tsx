@@ -161,13 +161,13 @@ export function PreferenceSettings({ highlightBeta = false }: PreferenceSettings
                 <h3 className="text-sm font-semibold text-foreground">转写置信度提示</h3>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                正式段落时间旁显示圆点。绿 ≥80%，黄 ≥70%，橙 ≥40%，红低于 40%。灰色空心表示未评分，不代表识别错误。仅低分模式不显示未评分段落。
+                每段仅一个圆点，优先显示模型分数。无分数时用 AI 校对风险（绿低、橙中、红高），灰色空心表示未评分。悬停可查看来源。
               </p>
             </div>
             <select aria-label="显示置信度" className="rounded border bg-background p-1 text-sm" value={!showConfidenceIndicator?'off':problems?'problems':'all'} onChange={event=>{
               const mode=event.target.value;
               toggleConfidenceIndicator(mode!=='off',mode==='problems');
-            }}><option value="all">全部</option><option value="problems">仅低于 80%</option><option value="off">关闭</option></select>
+            }}><option value="all">全部</option><option value="problems">低于 80% 或中高风险</option><option value="off">关闭</option></select>
           </div>
         </BentoCard>
 

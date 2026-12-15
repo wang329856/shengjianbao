@@ -1,22 +1,31 @@
 'use client';
 import { useConfig } from '@/contexts/ConfigContext';
+import type { ReviewRow } from '@/lib/meeting-review';
 
 interface ConfidenceIndicatorProps {
+  review?: ReviewRow;
   confidence?: number | null;
   showIndicator?: boolean;
 }
 
 export const ConfidenceIndicator: React.FC<ConfidenceIndicatorProps> = ({
+  review,
   confidence,
   showIndicator = true,
 }) => {
   const {showConfidenceIndicator, confidenceProblems} = useConfig();
   if (!showIndicator || !showConfidenceIndicator) return null;
-  return <ConfidenceDot confidence={confidence} problemsOnly={confidenceProblems}/>;
+  return <ConfidenceDot confidence={confidence} problemsOnly={confidenceProblems} review={review}/>;
 };
 
-export function ConfidenceDot({confidence, problemsOnly}: {confidence?: number|null; problemsOnly:boolean}) {
+export function ConfidenceDot({confidence, problemsOnly, review}: {confidence?: number|null; problemsOnly:boolean; review?:ReviewRow}) {
   if (typeof confidence !== 'number' || !Number.isFinite(confidence) || confidence < 0 || confidence > 1) {
+    if (review && !review.ignored) {
+      if (problemsOnly && review.risk==='low') return null;
+      const [label,color] = {low:['低','bg-green-500'], medium:['中','bg-orange-500'], high:['高','bg-red-500']}[review.risk];
+      const description=`AI 校对风险${label} · ${review.reason}`;
+      return <span role="img" tabIndex={0} title={description} aria-label={description} className={`mt-2 h-3 w-3 shrink-0 rounded-full ${color}`}/>;
+    }
     if (problemsOnly) return null;
     const hint = '未评分：本段没有可用的模型置信度，不代表识别错误';
     return <span tabIndex={0} role="img" title={hint} aria-label={hint} className="mt-2 h-3 w-3 shrink-0 rounded-full border-2 border-slate-500 dark:border-slate-400"/>;
@@ -49,7 +58,7 @@ export function ConfidenceDot({confidence, problemsOnly}: {confidence?: number|n
       className={`mt-2 h-3 w-3 shrink-0 rounded-full ${colorClass}`}
       tabIndex={0}
       title={`模型识别置信度 ${confidencePercent}% · ${label}，并非正确率${confidence<0.8?'，建议回听':''}`}
-      aria-label={`转写置信度：${confidencePercent}%`}
+      aria-label={`模型识别置信度：${confidencePercent}%`}
     />
   );
 };

@@ -3,17 +3,15 @@ import { invoke as invokeTauri } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
 
 import { useLibrary } from '@/components/Notebooks';
+import {selectTemplate,templatePreferences,type TemplateChoice} from '@/lib/template-preferences';
 export function useTemplates(meeting?:string) {
   const library = useLibrary();
   const [loaded,finish] = useState(false);
   const preferred = library.topics.find(topic=>topic.id===library.links[meeting??''])?.template;
-  const [availableTemplates, setAvailableTemplates] = useState<Array<{
-    id: string;
-    name: string;
-    description: string;
-  }>>([]);
+  const [availableTemplates, setAvailableTemplates] = useState<TemplateChoice[]>([]);
   const [manual, setManual] = useState<{meeting?:string;id:string}>();
-  const selectedTemplate = manual && manual.meeting===meeting ? manual.id : preferred && availableTemplates.some(item=>item.id===preferred) ? preferred : 'auto';
+  const selectedTemplate=selectTemplate(availableTemplates,manual?.meeting===meeting?manual?.id:undefined,preferred,templatePreferences().preferred);
+  const chosen=availableTemplates.find(item=>item.id===selectedTemplate);
 
   // Fetch available templates on mount and whenever user edits/imports templates
   useEffect(() => {
@@ -24,7 +22,6 @@ export function useTemplates(meeting?:string) {
           name: string;
           description: string;
         }>;
-        console.log('Available templates:', templates);
         setAvailableTemplates(templates);
       } catch (error) {
         console.error('Failed to fetch templates:', error);
@@ -48,6 +45,7 @@ export function useTemplates(meeting?:string) {
   }, [meeting]);
 
   return {
+    reference:chosen?.reference?chosen:undefined,
     ready: library.ready && loaded,
     availableTemplates,
     selectedTemplate,

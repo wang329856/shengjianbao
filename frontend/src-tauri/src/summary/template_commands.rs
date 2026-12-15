@@ -7,6 +7,8 @@ use tracing::{info, warn};
 /// Template metadata for UI display
 #[derive(Debug, Serialize, Deserialize)]
 pub struct TemplateInfo {
+    pub reference: bool,
+    pub attachment: bool,
     /// Template identifier (e.g., "daily_standup", "standard_meeting")
     pub id: String,
 
@@ -46,14 +48,14 @@ pub async fn api_list_templates<R: Runtime>(
 ) -> Result<Vec<TemplateInfo>, String> {
     info!("api_list_templates called");
 
-    let templates = templates::list_templates();
-
-    let template_infos: Vec<TemplateInfo> = templates
-        .into_iter()
-        .map(|(id, name, description)| TemplateInfo {
-            id,
-            name,
-            description,
+    let template_infos: Vec<TemplateInfo> = templates::loader::list_template_ids().into_iter()
+        .filter_map(|id| {
+            let template=templates::get_template(&id).ok()?;
+            Some(TemplateInfo {
+                reference:template.free.as_ref().is_some_and(|free|free.reference),
+                attachment:template.free.as_ref().is_some_and(|free|free.pdf.is_some()),
+                id,name:template.name,description:template.description,
+            })
         })
         .collect();
 
@@ -127,6 +129,7 @@ pub async fn api_validate_template<R: Runtime>(
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FullTemplateItem {
+    pub free: Option<templates::types::FreeTemplate>,
     pub id: String,
     pub name: String,
     pub description: String,
@@ -146,6 +149,7 @@ pub async fn api_list_templates_detailed<R: Runtime>(
             let is_builtin = templates::loader::is_builtin_template(&id);
             let has_custom = templates::loader::has_custom_override(&id);
             items.push(FullTemplateItem {
+                free: tpl.free,
                 id,
                 name: tpl.name,
                 description: tpl.description,
@@ -201,6 +205,7 @@ pub async fn api_import_template<R: Runtime>(
     let saved_id = templates::loader::save_custom_template(&raw_id, &tpl)?;
     let is_builtin = templates::loader::is_builtin_template(&saved_id);
     Ok(FullTemplateItem {
+        free: tpl.free,
         id: saved_id,
         name: tpl.name,
         description: tpl.description,

@@ -1,5 +1,6 @@
 'use client';
-import { SessionHints, TopicPicker } from '@/components/Notebooks';
+import { SessionHints, SuggestedTopic, TopicPicker } from '@/components/Notebooks';
+import { useMeetingReview } from '@/components/MeetingReview';
 
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -102,7 +103,7 @@ export function TranscriptPanel({
   isRecordingDisabled = false,
 }: TranscriptPanelProps) {
   const router = useRouter();
-  const { transcripts, transcriptContainerRef, copyTranscript, editRecordingTranscript } =
+  const { transcripts, transcriptContainerRef, copyTranscript, editRecordingTranscript, currentMeetingId } =
     useTranscripts();
   const [speakerId, setSpeakerId] = useState<string | null>(null);
   const saveText = useCallback(
@@ -118,7 +119,7 @@ export function TranscriptPanel({
   );
 
   const { transcriptModelConfig, modelConfig, betaFeatures } = useConfig();
-  const { activeMode, activeModelLabel } = useTranscriptionModeSwitch();
+  const { activeMode, activeModelLabel, meetingApiConfig } = useTranscriptionModeSwitch();
   const { isRecording, isPaused } = useRecordingState();
   const { checkPermissions, isChecking, hasSystemAudio, hasMicrophone } = usePermissionCheck();
   const { meetings, isCollapsed, toggleCollapse, setCurrentMeeting } = useSidebar();
@@ -132,6 +133,7 @@ export function TranscriptPanel({
       transcripts.map((t) => ({
         id: t.id,
         timestamp: t.audio_start_time ?? 0,
+        partial: t.is_partial,
         endTime: t.audio_end_time,
         text: t.text,
         speaker: t.speaker,
@@ -140,6 +142,11 @@ export function TranscriptPanel({
     [transcripts]
   );
 
+  const review = useMeetingReview({
+    id: isRecording ? currentMeetingId ?? undefined : undefined,
+    live: true, paused: isPaused, disabled: isStopping || isProcessingStop,
+    segments, onSave: saveText,
+  });
   const showIdleWorkspace =
     !isRecording && !isStopping && !isProcessingStop && segments.length === 0;
   const recentMeetings = useMemo(() => meetings.slice(0, 4), [meetings]);
@@ -176,7 +183,8 @@ export function TranscriptPanel({
 
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="转写工具栏">
             <TopicPicker disabled={isStopping || isProcessingStop}/>
-            {!isRecording && !isStopping && !isProcessingStop && transcriptModelConfig?.provider==='meeting-api' && <SessionHints/>}
+            {!isRecording && !isStopping && !isProcessingStop && <SessionHints recent={recentMeetings[0]?.id} endpoint={transcriptModelConfig?.provider==='meeting-api' && meetingApiConfig?.protocol==='bailian-streaming' && meetingApiConfig.mode==='online'?meetingApiConfig.endpoint:''}/>}
+            {isRecording && !isStopping && !isProcessingStop && <SuggestedTopic text={segments.slice(0,100).filter(segment=>!segment.partial).map(segment=>segment.text).join('\n')}/>}
             {!isRecording && !isStopping && !isProcessingStop && (
               <>
                 <TranscriptionModeToggle
@@ -220,6 +228,7 @@ export function TranscriptPanel({
             )}
           </div>
         </div>
+        {review.panel}
         <ScrollProgressBar containerRef={transcriptContainerRef} />
       </div>
 
@@ -467,13 +476,14 @@ export function TranscriptPanel({
               <div className="h-full w-full max-w-[780px]">
                 <VirtualizedTranscriptView
                   segments={segments}
+                  reviews={review.reviews}
                   isRecording={isRecording}
                   isPaused={isPaused}
                   isProcessing={isProcessingStop}
                   isStopping={isStopping}
                   enableStreaming={false}
                   showConfidence={true}
-                  onSaveTranscript={isRecording ? saveText : undefined}
+                  onSaveTranscript={isRecording ? review.manualSave : undefined}
                   onEditSpeaker={isRecording ? setSpeakerId : undefined}
                   speakerEditingDisabled={isStopping || isProcessingStop || speakerId !== null}
                 />

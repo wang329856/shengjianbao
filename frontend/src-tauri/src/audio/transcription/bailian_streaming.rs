@@ -188,6 +188,22 @@ async fn send<S: AsyncRead + AsyncWrite + Unpin>(
 fn vocabulary(endpoint:&str, hints:Option<&str>) -> Value {
     let Ok(url)=reqwest::Url::parse(endpoint) else {return json!({})};
     if url.scheme()!="wss" || !matches!(url.host_str(),Some("dashscope.aliyuncs.com"|"dashscope-intl.aliyuncs.com")) {return json!({});}
+    if let Some(payload) = hints.and_then(|raw| raw.strip_prefix("sj-v2:")) {
+        let Ok((target, entries)) = serde_json::from_str::<(String, Vec<(String, u8)>)>(payload) else {
+            return json!({});
+        };
+        if target != endpoint || entries.len() > 200 {
+            return json!({});
+        }
+        let mut terms = serde_json::Map::new();
+        for (word, weight) in entries {
+            let word = word.trim();
+            if !word.is_empty() && word.chars().count() <= 30 && (1..=5).contains(&weight) {
+                terms.entry(word.to_owned()).or_insert(json!(weight));
+            }
+        }
+        return Value::Object(terms);
+    }
     let mut seen=HashSet::new();
     let entries:serde_json::Map<String,Value>=hints.unwrap_or_default().split(['\n',',','，','、']).map(str::trim)
         .filter(|word|!word.is_empty() && word.chars().count()<=30 && seen.insert(*word)).take(200)
@@ -675,6 +691,10 @@ mod tests {
     fn explicit_hints_and_word_timing_are_session_scoped() {
         let endpoint="wss://dashscope.aliyuncs.com/api-ws/v1/inference";
         assert_eq!(vocabulary(endpoint,None),json!({}));
+        let layered = format!("sj-v2:{}", json!([endpoint, [["王晓铭",5],["天枢",4],["王晓铭",3],["集团",3],["无效",50]]]));
+        assert_eq!(vocabulary(endpoint,Some(&layered)), json!({"王晓铭":5,"天枢":4,"集团":3}));
+        assert_eq!(vocabulary("wss://dashscope-intl.aliyuncs.com/other",Some(&layered)),json!({}));
+        assert_eq!(vocabulary(endpoint, Some("sj-v2:bad")), json!({}));
         assert_eq!(vocabulary("wss://custom.invalid",Some("术语")),json!({}));
         assert_eq!(vocabulary(endpoint,Some("术语，术语、阿明,项目\r\nLM Studio")),json!({"术语":3,"阿明":3,"项目":3,"LM Studio":3}));
         let mut message=sentence(1,false);
