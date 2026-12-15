@@ -36,6 +36,8 @@ pub(crate) use perf_trace;
 
 // Declare audio module
 pub mod api;
+mod notebooks;
+mod updates;
 pub mod audio;
 pub mod config;
 pub mod console_utils;
@@ -164,6 +166,7 @@ async fn start_recording<R: Runtime>(
         mic_device_name,
         system_device_name,
         meeting_name.clone(),
+        None,
     )
     .await
     {
@@ -356,7 +359,7 @@ async fn start_recording_with_devices<R: Runtime>(
     mic_device_name: Option<String>,
     system_device_name: Option<String>,
 ) -> Result<(), String> {
-    start_recording_with_devices_and_meeting(app, mic_device_name, system_device_name, None).await
+    start_recording_with_devices_and_meeting(app, mic_device_name, system_device_name, None, None).await
 }
 
 #[tauri::command]
@@ -365,6 +368,7 @@ async fn start_recording_with_devices_and_meeting<R: Runtime>(
     mic_device_name: Option<String>,
     system_device_name: Option<String>,
     meeting_name: Option<String>,
+    hints: Option<String>,
 ) -> Result<(), String> {
 
     // Clone meeting_name for notification use later
@@ -377,7 +381,7 @@ async fn start_recording_with_devices_and_meeting<R: Runtime>(
                 "No devices specified, starting with defaults and meeting: {:?}",
                 meeting_name
             );
-            audio::recording_commands::start_recording_with_meeting_name(app.clone(), meeting_name)
+            audio::recording_commands::start_recording_with_meeting_name(app.clone(), meeting_name, hints)
                 .await
         }
         _ => {
@@ -392,6 +396,7 @@ async fn start_recording_with_devices_and_meeting<R: Runtime>(
                 mic_device_name,
                 system_device_name,
                 meeting_name,
+                hints,
             )
             .await
         }
@@ -629,6 +634,10 @@ pub fn run() {
             audio::transcription::meeting_api::save_builtin_qwen_preferences,
             audio::transcription::meeting_api::list_meeting_api_models,
             audio::transcription::diarization::diarize_meeting,
+            audio::retranscription::optimization_snapshot,
+            notebooks::notebooks,
+            updates::check_release,
+            updates::install_release,
             audio::transcription::diarization::has_diarization_undo,
             audio::transcription::diarization::undo_diarization,
             summary::can_restore_summary,

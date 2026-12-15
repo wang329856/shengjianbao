@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { listen } from '@tauri-apps/api/event';
 import { toast } from 'sonner';
 import { useTranscripts } from '@/contexts/TranscriptContext';
+import { fileMeeting } from '@/components/Notebooks';
 import { useSidebar } from '@/components/Sidebar/SidebarProvider';
 import { useRecordingState, RecordingStatus } from '@/contexts/RecordingStateContext';
 import { storageService } from '@/services/storageService';
@@ -260,6 +261,7 @@ export function useRecordingStop(
           );
 
           const meetingId = responseData.meeting_id;
+          if (meetingId) await fileMeeting(meetingId,'recording');
           if (!meetingId) {
             console.error('No meeting_id in response');
             throw new Error("保存操作未返回会议 ID");

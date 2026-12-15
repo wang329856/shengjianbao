@@ -5,6 +5,8 @@ export interface Message {
 }
 
 export interface Transcript {
+  recognition?: unknown;
+  manual?: boolean;
   speaker?: string | null;
   id: string;
   text: string;
@@ -20,6 +22,7 @@ export interface Transcript {
 }
 
 export interface TranscriptUpdate {
+  recognition?: unknown;
   speaker?: string | null;
   text: string;
   timestamp: string; // Wall-clock time for reference

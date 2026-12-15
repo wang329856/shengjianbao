@@ -140,12 +140,9 @@ const TranscriptSegment = memo(function TranscriptSegment({
                             {timestampKnown ? formatRecordingTime(timestamp) : '[--:--]'}
                         </button> : <span tabIndex={0} className="mt-0.5 flex-shrink-0 rounded-lg bg-secondary/50 px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">{timestampKnown ? formatRecordingTime(timestamp) : '[--:--]'}</span>}
                     </TooltipTrigger>
-                    <TooltipContent>
-                        {confidence !== undefined && showConfidence && (
-                            <ConfidenceIndicator confidence={confidence} showIndicator={showConfidence} />
-                        )}
-                    </TooltipContent>
+                    <TooltipContent>{timestampKnown ? formatRecordingTime(timestamp) : '无定位时间'}</TooltipContent>
                 </Tooltip>
+                {showConfidence && <ConfidenceIndicator confidence={confidence}/>}
                 <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-center justify-between gap-2">
                         {onEditSpeaker ? (

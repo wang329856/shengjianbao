@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
 import { Users } from 'lucide-react';
+import { useRefinement } from './Refinement';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,6 +16,8 @@ import {
 
 export function SpeakerButton({ meetingId, onComplete }: { meetingId: string; onComplete?: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const refinement = useRefinement(open);
   const [canUndo, setCanUndo] = useState(false);
   const [confirmUndoOpen, setConfirmUndoOpen] = useState(false);
   useEffect(() => {
@@ -39,7 +42,8 @@ export function SpeakerButton({ meetingId, onComplete }: { meetingId: string; on
     setBusy(true);
     const id = toast.loading('正在使用本机声纹模型对全场录音聚类区分说话人…');
     try {
-      const count = await invoke<number>('diarize_meeting', { meetingId });
+      setOpen(false);
+      const count = await invoke<number>('diarize_meeting', { meetingId, options: refinement.options });
       toast.success(`已完成 ${count} 段发言的说话人全局精校`, {
         id,
         description: '已保留原文文字并备份原说话人标注；如需更新纪要可重新生成。',
@@ -56,13 +60,18 @@ export function SpeakerButton({ meetingId, onComplete }: { meetingId: string; on
       variant="outline"
       size="sm"
       disabled={busy}
-      onClick={run}
+      onClick={() => setOpen(true)}
       title="使用本机所选声纹模型对完整录音进行全局聚类区分说话人（不修改原文文字，原记录会自动备份）"
     >
       <Users size={16} />
       <span>{busy ? '识别中…' : '区分说话人'}</span>
     </Button>
     {canUndo && <Button variant="outline" size="sm" disabled={busy} onClick={() => setConfirmUndoOpen(true)}>撤销上次精校</Button>}
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent>
+      <DialogHeader><DialogTitle>区分说话人</DialogTitle><DialogDescription>根据完整录音进行本机声纹精校，保留原文。</DialogDescription></DialogHeader>
+      {refinement.fields}
+      <DialogFooter><Button onClick={run} disabled={!refinement.valid || busy}>开始精校</Button></DialogFooter>
+    </DialogContent></Dialog>
     <Dialog open={confirmUndoOpen} onOpenChange={setConfirmUndoOpen}>
       <DialogContent className="max-w-md">
         <DialogHeader>

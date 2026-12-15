@@ -306,6 +306,10 @@ fn detect_desktop_install(agent_id: &str) -> Option<PathBuf> {
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
             let root = PathBuf::from(&local);
             match agent_id {
+                "agy" => paths.push(root.join("Programs/Antigravity/Antigravity.exe")),
+                "claude" => paths.push(root.join("AnthropicClaude/Claude.exe")),
+                "codex" => paths.push(root.join("Programs/Codex/Codex.exe")),
+                "gemini" => paths.push(root.join("Programs/Gemini/Gemini.exe")),
                 "deepseek-harness" => {
                     paths.push(root.join("Programs").join("DeepSeek Harness").join("DeepSeek Harness.exe"));
                     paths.push(root.join("DeepSeek Harness").join("DeepSeek Harness.exe"));

@@ -5,8 +5,6 @@ import { invoke } from '@tauri-apps/api/core';
 import {
   Check,
   CheckCircle2,
-  Cpu,
-  Monitor,
   RefreshCw,
   Sparkles,
   Terminal,
@@ -16,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { AgentIcon, useAgentIcons } from './AgentIcon';
 
 export interface LocalAgentConfig {
   agentId: string;
@@ -54,7 +53,7 @@ interface LocalAgentSettingsPanelProps {
 }
 
 const CUSTOM_MODEL_SENTINEL = '__custom__';
-const SCAN_CACHE_KEY = 'shengjian.localAgent.scanCache.v1';
+const SCAN_CACHE_KEY = 'shengjian.localAgent.scanCache.v3';
 
 interface LocalAgentScanCache {
   scannedAt: number;
@@ -104,6 +103,7 @@ export function LocalAgentSettingsPanel({
   onSelectAgent,
 }: LocalAgentSettingsPanelProps) {
   const [agents, setAgents] = useState<DetectedLocalAgent[]>([]);
+  const { icons, changeIcon } = useAgentIcons();
   const [loading, setLoading] = useState(false);
   const [modelOptions, setModelOptions] = useState<LocalAgentModelOption[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -423,14 +423,8 @@ export function LocalAgentSettingsPanel({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  {agent.kind === 'desktop' ? (
-                    <Monitor className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  ) : agent.kind === 'hybrid' ? (
-                    <Cpu className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  ) : (
-                    <Terminal className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  )}
-                  <span className="truncate text-xs font-semibold text-foreground">
+                  <AgentIcon id={agent.id} override={icons[agent.id]}/>
+                  <span className="min-w-0 break-words text-xs font-semibold text-foreground">
                     {agent.displayName}
                   </span>
                 </div>
@@ -468,6 +462,18 @@ export function LocalAgentSettingsPanel({
           );
         })}
       </div>
+
+      {activeAgentMeta && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span>{activeAgentMeta.displayName} · 图标仅保存在本机</span>
+        <label className="cursor-pointer text-primary hover:underline focus-within:underline">更换图标
+          <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" onChange={event=>{
+            const file = event.target.files?.[0];
+            if (file) void changeIcon(config.agentId,file);
+            event.target.value='';
+          }}/>
+        </label>
+        {icons[config.agentId] && <button type="button" className="text-primary" onClick={()=>void changeIcon(config.agentId)}>恢复默认</button>}
+      </div>}
 
       {/* Desktop helper callout when desktop app is found but CLI/server needs one toggle */}
       {activeAgentMeta?.desktopHint && (

@@ -24,6 +24,8 @@ impl From<NaiveDateTime> for DateTimeUtc {
 // Renamed from TranscriptSegment to Transcript to match the table name
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
 pub struct Transcript {
+    #[sqlx(default)]
+    pub recognition: Option<String>,
     pub speaker: Option<String>,
     pub id: String,
     pub meeting_id: String,
@@ -36,6 +38,17 @@ pub struct Transcript {
     pub audio_start_time: Option<f64>,
     pub audio_end_time: Option<f64>,
     pub duration: Option<f64>,
+}
+
+impl Transcript {
+    pub fn metadata(&self) -> Option<serde_json::Value> {
+        serde_json::from_str(self.recognition.as_ref()?).ok()
+    }
+    pub fn score(&self) -> Option<f64> {
+        let data = self.metadata()?;
+        if data["raw"].as_str()? != self.transcript { return None; }
+        data["confidence"].as_f64().filter(|score|(0.0..=1.0).contains(score))
+    }
 }
 
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize)]

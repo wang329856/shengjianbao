@@ -27,6 +27,7 @@ export function PreferenceSettings({ highlightBeta = false }: PreferenceSettings
     loadPreferences,
     updateNotificationSettings,
     showConfidenceIndicator,
+    confidenceProblems: problems,
     toggleConfidenceIndicator,
     betaFeatures,
     toggleBetaFeature,
@@ -160,14 +161,13 @@ export function PreferenceSettings({ highlightBeta = false }: PreferenceSettings
                 <h3 className="text-sm font-semibold text-foreground">转写置信度提示</h3>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                在转写段落旁显示不同颜色圆点，辅助快速发现可能需要人工校对的句子
+                正式段落时间旁显示圆点。绿 ≥80%，黄 ≥70%，橙 ≥40%，红低于 40%。灰色空心表示未评分，不代表识别错误。仅低分模式不显示未评分段落。
               </p>
             </div>
-            <Switch
-              aria-label="显示置信度"
-              checked={showConfidenceIndicator}
-              onCheckedChange={toggleConfidenceIndicator}
-            />
+            <select aria-label="显示置信度" className="rounded border bg-background p-1 text-sm" value={!showConfidenceIndicator?'off':problems?'problems':'all'} onChange={event=>{
+              const mode=event.target.value;
+              toggleConfidenceIndicator(mode!=='off',mode==='problems');
+            }}><option value="all">全部</option><option value="problems">仅低于 80%</option><option value="off">关闭</option></select>
           </div>
         </BentoCard>
 

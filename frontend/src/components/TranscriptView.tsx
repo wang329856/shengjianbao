@@ -294,16 +294,11 @@ export const TranscriptView: React.FC<TranscriptViewProps> = ({ transcripts, isR
                   {transcript.duration !== undefined && (
                     <span className="text-xs text-gray-400">
                       {transcript.duration.toFixed(1)}s
-                      {transcript.confidence !== undefined && (
-                        <ConfidenceIndicator
-                          confidence={transcript.confidence}
-                          showIndicator={showConfidence}
-                        />
-                      )}
                     </span>
                   )}
                 </TooltipContent>
               </Tooltip>
+              <ConfidenceIndicator confidence={transcript.confidence} showIndicator={showConfidence}/>
               <div className="flex-1">
                 {transcript.speaker && <span className="block text-xs font-semibold text-blue-700">{transcript.speaker}</span>}
                 {isStreaming ? (

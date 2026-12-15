@@ -6,6 +6,7 @@
  */
 
 import { invoke } from '@tauri-apps/api/core';
+import { takeHints } from '@/components/Notebooks';
 import { listen, UnlistenFn } from '@tauri-apps/api/event';
 
 export interface RecordingState {
@@ -93,6 +94,7 @@ export class RecordingService {
     meetingName: string
   ): Promise<void> {
     return withStartTimeout(invoke('start_recording_with_devices_and_meeting', {
+      hints: takeHints(),
       micDeviceName,
       systemDeviceName,
       meetingName

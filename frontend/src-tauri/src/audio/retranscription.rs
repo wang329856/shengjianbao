@@ -478,51 +478,7 @@ async fn run_retranscription<R: Runtime>(
         .try_state::<AppState>()
         .ok_or_else(|| anyhow!("App state not available"))?;
 
-    // Wrap delete+insert+update in a transaction to prevent data loss
-    let pool = app_state.db_manager.pool();
-    let mut conn = pool.acquire().await.map_err(|e| anyhow!("DB error: {}", e))?;
-    let mut tx = sqlx::Connection::begin(&mut *conn)
-        .await
-        .map_err(|e| anyhow!("Failed to start transaction: {}", e))?;
-
-    sqlx::query("DELETE FROM transcripts WHERE meeting_id = ?")
-        .bind(&meeting_id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| anyhow!("Failed to delete existing transcripts: {}", e))?;
-
-    for segment in &segments {
-        sqlx::query(
-            "INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration)
-             VALUES (?, ?, ?, ?, ?, ?, ?)"
-        )
-        .bind(&segment.id)
-        .bind(&meeting_id)
-        .bind(&segment.text)
-        .bind(&segment.timestamp)
-        .bind(segment.audio_start_time)
-        .bind(segment.audio_end_time)
-        .bind(segment.duration)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| anyhow!("Failed to insert transcript: {}", e))?;
-    }
-
-    tx.commit().await
-        .map_err(|e| anyhow!("Failed to commit transaction: {}", e))?;
-
-    info!(
-        "Updated {} transcripts for meeting {} in transaction",
-        segments.len(),
-        meeting_id
-    );
-
-    // Write updated transcripts.json and metadata.json to the meeting folder
-    emit_progress(&app, &meeting_id, "saving", 90, "正在写入转写文件…");
-
-    if let Err(e) = write_transcripts_json(&folder_path, &segments) {
-        warn!("Failed to write transcripts.json: {}", e);
-    }
+    save_filetrans_result(app_state.db_manager.pool(), &folder_path, &meeting_id, &segments, &RETRANSCRIPTION_CANCELLED).await?;
 
     // Find audio filename for metadata
     let audio_filename = audio_path
@@ -611,11 +567,17 @@ async fn save_filetrans_result(
 ) -> Result<()> {
     if segments.is_empty() { return Err(anyhow!("未返回有效发言；原转写已保留")); }
     if cancel.load(Ordering::SeqCst) { return Err(anyhow!("已取消重新转写；原转写已保留")); }
+    let mut tx = pool.begin().await?;
+    sqlx::query("DELETE FROM optimization_snapshot WHERE meeting_id=?").bind(meeting_id).execute(&mut *tx).await?;
+    sqlx::query("INSERT INTO optimization_snapshot SELECT t.*, EXISTS(SELECT 1 FROM manual_speaker_assignments WHERE transcript_id=t.id) FROM transcripts t WHERE meeting_id=?")
+        .bind(meeting_id).execute(&mut *tx).await?;
     let old: Vec<crate::database::models::Transcript> =
         sqlx::query_as("SELECT * FROM transcripts WHERE meeting_id = ? ORDER BY segment_order, id")
             .bind(meeting_id)
-            .fetch_all(pool)
+            .fetch_all(&mut *tx)
             .await?;
+    let locked: std::collections::HashSet<String> = sqlx::query_scalar("SELECT id FROM optimization_snapshot WHERE meeting_id=? AND locked=1")
+        .bind(meeting_id).fetch_all(&mut *tx).await?.into_iter().collect();
     let backup_id = uuid::Uuid::new_v4();
     // Keep both the exact previous export and database rows, including speaker labels.
     let target = folder.join("transcripts.json");
@@ -631,21 +593,24 @@ async fn save_filetrans_result(
         serde_json::to_vec_pretty(&old)?,
     )?;
     let staged = tempfile::tempdir_in(folder)?;
-    write_transcripts_json(staged.path(), segments)?;
-    let mut tx = pool.begin().await?;
+    let mut segments = segments.to_vec();
     sqlx::query("DELETE FROM transcripts WHERE meeting_id = ?")
         .bind(meeting_id)
         .execute(&mut *tx)
         .await?;
-    for (index, segment) in segments.iter().enumerate() {
-        sqlx::query("INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration, segment_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    for (index, segment) in segments.iter_mut().enumerate() {
+        let anchor = trusted_overlap(segment, &old, &locked);
+        segment.speaker = anchor.clone().flatten();
+        sqlx::query("INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration, segment_order, speaker) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
             .bind(&segment.id).bind(meeting_id).bind(&segment.text).bind(&segment.timestamp)
             .bind(segment.audio_start_time).bind(segment.audio_end_time).bind(segment.duration).bind(index as i64)
+            .bind(&segment.speaker)
             .execute(&mut *tx).await?;
+        if anchor.is_some() {
+            sqlx::query("INSERT INTO manual_speaker_assignments VALUES (?)").bind(&segment.id).execute(&mut *tx).await?;
+        }
     }
-    let now = chrono::Utc::now().to_rfc3339();
-    sqlx::query("UPDATE summary_processes SET result_backup = COALESCE(result, result_backup), result_backup_timestamp = ?, result = NULL, status = 'idle' WHERE meeting_id = ?")
-        .bind(&now).bind(meeting_id).execute(&mut *tx).await?;
+    write_transcripts_json(staged.path(), &segments)?;
     if cancel.load(Ordering::SeqCst) {
         return Err(anyhow!("已取消重新转写；原转写已保留"));
     }
@@ -669,6 +634,47 @@ async fn save_filetrans_result(
 }
 
 /// Emit progress event
+fn trusted_overlap(segment: &crate::api::TranscriptSegment, old: &[crate::database::models::Transcript], locked: &std::collections::HashSet<String>) -> Option<Option<String>> {
+    let (start, end) = (segment.audio_start_time?, segment.audio_end_time?);
+    if end <= start { return None; }
+    let mut choice = None;
+    let mut coverage = 0.0;
+    for row in old {
+        let (Some(left), Some(right)) = (row.audio_start_time, row.audio_end_time) else { continue };
+        let overlap = end.min(right) - start.max(left);
+        if overlap <= 0.0 { continue; }
+        if !locked.contains(&row.id) && !row.speaker.as_deref().is_some_and(super::transcription::diarization::named) { continue; }
+        if choice.as_ref().is_some_and(|name| name != &row.speaker) { return Some(None); }
+        choice = Some(row.speaker.clone());
+        coverage += overlap;
+    }
+    if coverage >= (end-start)*0.67 { choice } else { choice.map(|_| None) }
+}
+
+#[tauri::command]
+pub async fn optimization_snapshot(state: tauri::State<'_, AppState>, meeting_id: String, restore: bool) -> Result<bool,String> {
+    let pool = state.db_manager.pool();
+    let present: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM optimization_snapshot WHERE meeting_id=?)")
+        .bind(&meeting_id).fetch_one(pool).await.map_err(|error|error.to_string())?;
+    if !restore || !present { return Ok(present); }
+    let _job = super::common::try_acquire_meeting_job()?;
+    restore_snapshot(pool, &meeting_id).await.map_err(|error|error.to_string())?;
+    super::transcription::speaker_names::sync_export(pool, &meeting_id).await?;
+    Ok(true)
+}
+
+async fn restore_snapshot(pool: &sqlx::SqlitePool, meeting: &str) -> Result<()> {
+    let mut tx = pool.begin().await?;
+    let fields = "id,meeting_id,transcript,timestamp,speaker,summary,action_items,key_points,audio_start_time,audio_end_time,duration,segment_order,recognition";
+    sqlx::query("DELETE FROM transcripts WHERE meeting_id=?").bind(meeting).execute(&mut *tx).await?;
+    if sqlx::query(&format!("INSERT INTO transcripts ({fields}) SELECT {fields} FROM optimization_snapshot WHERE meeting_id=?"))
+        .bind(meeting).execute(&mut *tx).await?.rows_affected() == 0 { return Err(anyhow!("备份不存在")); }
+    sqlx::query("INSERT INTO manual_speaker_assignments SELECT id FROM optimization_snapshot WHERE meeting_id=? AND locked=1").bind(meeting).execute(&mut *tx).await?;
+    sqlx::query("DELETE FROM optimization_snapshot WHERE meeting_id=?").bind(meeting).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
 fn emit_progress<R: Runtime>(
     app: &AppHandle<R>,
     meeting_id: &str,
@@ -1022,6 +1028,9 @@ mod tests {
             sqlx::query(statement).execute(&pool).await.unwrap();
         }
         std::fs::write(dir.path().join("transcripts.json"), b"exact original export\r\n").unwrap();
+        sqlx::query("CREATE TABLE meetings(id TEXT PRIMARY KEY)").execute(&pool).await.unwrap();
+        sqlx::query("CREATE TABLE manual_speaker_assignments(transcript_id TEXT PRIMARY KEY REFERENCES transcripts(id) ON DELETE CASCADE)").execute(&pool).await.unwrap();
+        sqlx::raw_sql(include_str!("../../migrations/20261215000000_notebooks.sql")).execute(&pool).await.unwrap();
         (dir, pool)
     }
 
@@ -1081,7 +1090,20 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn filetrans_success_replaces_export_and_rows_and_backs_up_summary() {
+    async fn optimization_keeps_locks_and_restores_original_rows() {
+        let (dir,pool) = filetrans_fixture().await;
+        sqlx::raw_sql("UPDATE transcripts SET audio_start_time=0,audio_end_time=2; INSERT INTO manual_speaker_assignments VALUES('old'); INSERT INTO transcripts(id,meeting_id,transcript,timestamp,audio_start_time,audio_end_time,segment_order) VALUES('clear','meeting','旧','now',2,4,1); INSERT INTO manual_speaker_assignments VALUES('clear');").execute(&pool).await.unwrap();
+        let segments = create_transcript_segments(&[("甲".into(),0.,1000.),("乙".into(),1000.,2000.),("丙".into(),2000.,4000.)]);
+        save_filetrans_result(&pool,dir.path(),"meeting",&segments,&AtomicBool::new(false)).await.unwrap();
+        let labels:Vec<Option<String>> = sqlx::query_scalar("SELECT speaker FROM transcripts JOIN manual_speaker_assignments ON transcript_id=id ORDER BY segment_order").fetch_all(&pool).await.unwrap();
+        assert_eq!(labels,vec![Some("原说话人".into()),Some("原说话人".into()),None]);
+        restore_snapshot(&pool,"meeting").await.unwrap();
+        assert!(restore_snapshot(&pool,"meeting").await.is_err());
+        assert_eq!(sqlx::query_scalar::<_,String>("SELECT transcript FROM transcripts JOIN manual_speaker_assignments ON transcript_id=id WHERE id='old'").fetch_one(&pool).await.unwrap(),"原始转写");
+    }
+
+    #[tokio::test]
+    async fn filetrans_success_replaces_export_and_rows_and_preserves_summary() {
         let (dir, pool) = filetrans_fixture().await;
         let segments = create_transcript_segments(&[("新转写".into(), 7_200_000.0, 7_201_500.0)]);
         save_filetrans_result(&pool, dir.path(), "meeting", &segments, &AtomicBool::new(false)).await.unwrap();
@@ -1090,7 +1112,7 @@ mod tests {
         assert_eq!(row, ("新转写".into(), 7200.0, 7201.5, None));
         let summary: (String, Option<String>, Option<String>) = sqlx::query_as("SELECT status, result, result_backup FROM summary_processes WHERE meeting_id = 'meeting'")
             .fetch_one(&pool).await.unwrap();
-        assert_eq!(summary, ("idle".into(), None, Some("原纪要".into())));
+        assert_eq!(summary, ("completed".into(), Some("原纪要".into()), Some("更早纪要".into())));
         let paths: Vec<_> = std::fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().path()).collect();
         let export_backup = paths.iter().find(|path| path.file_name().unwrap().to_string_lossy().starts_with("transcripts-before-filetrans-")).unwrap();
         assert_eq!(std::fs::read(export_backup).unwrap(), b"exact original export\r\n");

@@ -13,20 +13,29 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.11.4/Shengjian_0.11.4_x64-setup.exe"><strong>↓ 下载 Windows x64 安装包</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.12.1/Shengjian_0.12.1_x64-setup.exe"><strong>↓ 下载 Windows x64 安装包</strong></a>
   · <a href="#第一次使用">快速上手</a> · <a href="docs/中文使用指南.md">使用指南</a> · <a href="README.en.md">English</a><br>
-  <sub>v0.11.4 · 约 263 MiB · 未签名 · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.11.4">版本说明与校验文件</a></sub>
+  <sub>v0.12.1 · 约 263 MiB · 无 Windows 发布者签名 · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.12.1">版本说明与校验文件</a></sub>
 </p>
+
+> **v0.12.1**　把每周例会放进同一专题，复用词表和纪要模板。会后按低置信度提示，点时间戳回听。**从 v0.11.4 升级请手动下载安装一次。**
 
 ![周末市集碰头会演示，从开始录音、修改转写，到核对交稿时间并向小包记提问](docs/demo/overview.gif)
 
-<p align="center"><sub>20 秒循环 · v0.11.4 实际前端录屏，使用虚构对话、模拟转写与 AI 回复、静音回放。演示经过剪辑，不代表模型速度或准确率。</sub></p>
+<p align="center"><sub>动图和截图来自 v0.11.4 前端，使用虚构对话、模拟转写与 AI 回复、静音回放。20 秒演示不代表实际速度或准确率。</sub></p>
 
 ## 菜单到底几点交？
 
 小麦先说「周五上午十点」，阿青接着说「改到十一点吧」。会后，搜「十点」能找到最初的提议，点 **00:24** 就能听到改动。再问小包记「谁去印？」，把结果和原文对一遍。
 
 > **周五行动单**　小麦上午 **11 点** 发定稿，单独标出素馅。阿青下午印菜单，准备两块立牌。
+
+### 下周还要开同一场会？
+
+1. **把会议归到一起。** 在「会议笔记库」新建「周末市集 → 出摊例会」两级专题，批量移入往期会议，选好纪要模板。删除专题不会删除会议或录音。
+2. **会前核对专有名词。** 若使用百炼官方实时转写，点「百炼热词」预览去重后的词表。只有本次授权的热词才会发送，音频传输另按转写设置执行。
+3. **会后先听拿不准的句子。** 在「设置 → 通用与外观 → 转写置信度提示」选「仅低于 80%」。这只筛选提示，不隐藏原文。「全部」模式下灰色空心圆表示未评分，不代表听错。
+4. **需要重做时保留纪要。** 在「优化转写」中可同时运行本机说话人精校。新原文会替换旧原文，已有纪要不会自动改写。仅能撤销最近一次优化，撤销前请备份后续校对。
 
 ### 会中 · 收到双方的声音，跟上讨论
 
@@ -68,15 +77,17 @@
 [![语音转写设置，切换本地与联网，选择 CPU 轻量版并测试](docs/screenshots/model-settings.png)](docs/screenshots/model-settings.png)
 
 <details>
-<summary><strong>如何校验未签名的安装包？</strong></summary>
+<summary><strong>怎样升级？如何核对安装包和更新签名？</strong></summary>
 
-本版未进行代码签名，Windows 可能显示未知发布者。确认下载来自本项目的 Release，在下载目录打开 PowerShell 运行：
+v0.11.4 及更早版本请手动安装。新版在「关于生煎包 → 检查更新」查看 GitHub 稳定版。启动检查默认关闭，确认后才下载并安装。应用内更新会验证文件大小、SHA-256 和 Ed25519 签名。
+
+本版没有 Windows Authenticode 发布者签名，系统可能显示未知发布者。手动下载时只需 `.exe`，不必打开 `.sig`。在下载目录打开 PowerShell 运行：
 
 ```powershell
-Get-FileHash .\Shengjian_0.11.4_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.12.1_x64-setup.exe -Algorithm SHA256
 ```
 
-与同版本的 [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.11.4/SHA256SUMS.txt) 逐字比对，大小写不限。不一致时请勿运行。哈希可核对文件内容，不能验证发布者身份。
+与同版本的 [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.12.1/SHA256SUMS.txt) 逐字比对，大小写不限。不一致时请勿运行。哈希可核对文件内容，不能验证发布者身份。
 
 </details>
 
@@ -94,7 +105,7 @@ Get-FileHash .\Shengjian_0.11.4_x64-setup.exe -Algorithm SHA256
 | 百炼实时转写 | 云端，需要稳定网络 | 边传边显示 | 是 |
 | 百炼长录音转写 | 云端，上传整段录音 | 会后处理 | 是 |
 
-硬件建议来自 v0.11.4 的模型选择提示。实际表现还取决于可用内存、显存、驱动和同时运行的程序。先用短录音测试，再决定是否换大模型。
+硬件建议来自应用内的模型选择提示。实际表现还取决于可用内存、显存、驱动和同时运行的程序。先用短录音测试，再决定是否换大模型。
 
 ### 纪要与问答
 
@@ -147,7 +158,7 @@ DPAPI 不覆盖录音、原文、纪要或旧备份。同一 Windows 账户下�
 
 ## 一起改进生煎包
 
-生煎包原名「声笺」，基于 [Meetily](https://github.com/Zackriya-Solutions/meetily) 开发。**v0.11.4** 为 Windows 桌面端加入 API 密钥加密与旧配置迁移，并减少诊断信息中的敏感内容。
+生煎包原名「声笺」，基于 [Meetily](https://github.com/Zackriya-Solutions/meetily) 开发。欢迎用一段虚构的会议对话，告诉我们哪里还需要多听一遍。
 
 - [报告问题](https://github.com/wang329856/shengjianbao/issues/new?template=bug_report.md) · [提出建议](https://github.com/wang329856/shengjianbao/issues/new) · [参与讨论](https://github.com/wang329856/shengjianbao/issues)。请用虚构数据复现，勿贴原始日志、真实录音、密钥或用户目录。
 - [贡献指南](CONTRIBUTING.md) · [Windows 源码构建](docs/BUILDING.md)。前端使用 Next.js 和 TypeScript，桌面端使用 Tauri 和 Rust。

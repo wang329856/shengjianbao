@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useRefinement } from './Refinement';
 import { RefreshCw, Globe, Loader2, AlertCircle, CheckCircle2, X, Cpu } from 'lucide-react';
 import {
   Dialog,
@@ -60,7 +61,15 @@ export function RetranscribeDialog({
   const { selectedLanguage, transcriptModelConfig } = useConfig();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
-  const activeProviderRef = useRef<string>();
+  const refinement = useRefinement(open);
+  const requested = useRef<typeof refinement.options>();
+  const [snapshot, setSnapshot] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    setConfirm(false);
+    setSnapshot(false);
+    if (open) invoke<boolean>('optimization_snapshot', { meetingId, restore: false }).then(setSnapshot).catch(console.warn);
+  }, [open, meetingId]);
   const [progress, setProgress] = useState<RetranscriptionProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedLang, setSelectedLang] = useState(selectedLanguage || 'auto');
@@ -147,9 +156,8 @@ useEffect(()=>{
                     var _onCompleteRef_current;
                     
                     try {
-                        const config = await invoke<{ autoDiarize: boolean }>("get_meeting_api_config");
-                        if (config.autoDiarize && activeProviderRef.current !== 'bailian-filetrans') await invoke("diarize_meeting", {
-                            meetingId
+                        if (requested.current) await invoke("diarize_meeting", {
+                            meetingId, options: requested.current
                         });
                     } catch (error) {
                         toast.warning("重新转写已完成，说话人识别未完成", {
@@ -202,7 +210,7 @@ useEffect(()=>{
       return;
     }
 
-    activeProviderRef.current = selectedModelDetails.provider;
+    requested.current = refinement.enabled ? refinement.options : undefined;
     setIsCancelling(false);
     setIsProcessing(true);
     setError(null);
@@ -266,7 +274,7 @@ useEffect(()=>{
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="sm:max-w-[450px]"
+        className="w-[calc(100vw-1.5rem)] max-w-[44rem] grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-4 sm:p-6 [overflow-wrap:anywhere] [&>*]:min-w-0"
         onEscapeKeyDown={handleEscapeKeyDown}
         onInteractOutside={handleInteractOutside}
       >
@@ -299,6 +307,18 @@ useEffect(()=>{
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+          {!isProcessing && !error && <>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={refinement.enabled} onChange={event => refinement.enable(event.target.checked)}/>转写后同时精校说话人</label>
+            {refinement.enabled && refinement.fields}
+            <p className="text-xs text-muted-foreground">将替换原文并保留纪要。仅可撤销最近一次优化。{snapshot && <button className="text-primary underline" onClick={async () => {
+              if (!confirm) return setConfirm(true);
+              setIsProcessing(true);
+              try {
+                if (!await invoke('optimization_snapshot', { meetingId, restore: true })) throw Error('未找到快照');
+                onComplete?.(); onOpenChange(false);
+              } catch (failure) { toast.error(String(failure)); } finally { setIsProcessing(false); }
+            }}>{confirm ? '将覆盖之后的校对，再点一次确认恢复' : '撤销上次优化'}</button>}</p>
+          </>}
           {!isProcessing && !error && (
             !isParakeetModel ? (
               <div className="space-y-3">
@@ -342,12 +362,12 @@ useEffect(()=>{
                 <span className="text-sm font-medium">模型</span>
               </div>
               <Select value={selectedModelKey} onValueChange={setSelectedModelKey} disabled={loadingModels}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label="转写模型" className="h-auto min-h-9 min-w-0 gap-2 whitespace-normal text-left [&>span]:line-clamp-none [&>span]:min-w-0 [&>svg]:shrink-0">
                   <SelectValue placeholder={loadingModels ? "正在加载模型…" : "选择模型"} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent collisionPadding={12} className="w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] min-w-0 [overflow-wrap:anywhere] [&_[data-radix-select-viewport]]:min-w-0">
                   {availableModels.map((model) => (
-                    <SelectItem key={`${model.provider}:${model.name}`} value={`${model.provider}:${model.name}`}>
+                    <SelectItem className="whitespace-normal [&>span]:min-w-0" key={`${model.provider}:${model.name}`} value={`${model.provider}:${model.name}`}>
                       {model.displayName}{model.size_mb > 0 ? ` (${Math.round(model.size_mb)} MB)` : ''}
                     </SelectItem>
                   ))}
@@ -396,7 +416,7 @@ useEffect(()=>{
               <Button
                 onClick={handleStartRetranscription}
                 className="bg-blue-600 hover:bg-blue-700"
-                disabled={!meetingFolderPath || loadingModels || !selectedModelDetails}
+                disabled={!meetingFolderPath || loadingModels || !selectedModelDetails || (refinement.enabled && !refinement.valid)}
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
                 开始重新转写

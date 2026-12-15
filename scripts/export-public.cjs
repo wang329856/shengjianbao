@@ -25,7 +25,7 @@ const required = new Set([
   'docs/中文使用指南.md', 'docs/bailian-meeting-asr.md', 'docs/BUILDING.md',
   'docs/GPU_ACCELERATION.md', 'docs/architecture.md', 'docs/index.html',
   'docs/brand/icon.png', 'docs/brand/welcome.png', 'docs/brand/preview.png',
-  '.github/ISSUE_TEMPLATE/bug_report.md', 'scripts/export-public.cjs',
+  '.github/ISSUE_TEMPLATE/bug_report.md', 'scripts/export-public.cjs', 'scripts/sign-release.cjs',
   'frontend/package.json', 'frontend/pnpm-lock.yaml', 'frontend/src/locales/zh-CN.json',
   'frontend/src-tauri/Cargo.toml', 'frontend/.env.example', 'backend/temp.env',
   'frontend/src-tauri/tauri.conf.json', 'frontend/src-tauri/tauri.windows-slim.conf.json',

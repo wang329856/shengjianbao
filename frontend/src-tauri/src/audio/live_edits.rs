@@ -39,6 +39,8 @@ pub fn apply(segments: &mut Vec<TranscriptSegment>, edit: &RecordingEdit) -> Res
                 let boundary = segment.audio_start_time
                     + duration * offset as f64 / edit.text.encode_utf16().count() as f64;
                 next.text = second.to_owned();
+                next.confidence = None;
+                segments[index].confidence = None;
                 next.audio_start_time = boundary;
                 next.duration = (next.audio_end_time - boundary).max(0.0);
                 segments[index].text = first.to_owned();
@@ -47,6 +49,7 @@ pub fn apply(segments: &mut Vec<TranscriptSegment>, edit: &RecordingEdit) -> Res
                 segments.insert(index + 1, next);
             } else {
                 segments[index].text = edit.text.clone();
+                segments[index].confidence = None;
             }
         }
         "speaker" | "rename" => {
@@ -77,9 +80,11 @@ pub fn apply(segments: &mut Vec<TranscriptSegment>, edit: &RecordingEdit) -> Res
                     .filter(|segment| segment.speaker.as_deref() == Some(&old))
                 {
                     segment.speaker = Some(new.clone());
+                    segment.manual = true;
                 }
             } else {
                 segments[index].speaker = name;
+                segments[index].manual = true;
             }
         }
         _ => return Err("不支持的编辑操作".into()),
@@ -101,7 +106,7 @@ mod tests {
             audio_end_time: 8.0,
             duration: 6.0,
             display_time: "00:02".into(),
-            confidence: 1.0,
+            confidence: Some(1.0), recognition: None, manual: false,
         }
     }
 

@@ -86,6 +86,8 @@ impl MeetingsRepository {
             let meeting_transcripts = transcripts
                 .into_iter()
                 .map(|t| MeetingTranscript {
+                    confidence: t.score(),
+                    recognition: t.metadata(),
                     speaker: t.speaker,
                     id: t.id,
                     text: t.transcript,

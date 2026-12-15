@@ -2,13 +2,18 @@ import { useState, useEffect, useCallback } from 'react';
 import { invoke as invokeTauri } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
 
-export function useTemplates() {
+import { useLibrary } from '@/components/Notebooks';
+export function useTemplates(meeting?:string) {
+  const library = useLibrary();
+  const [loaded,finish] = useState(false);
+  const preferred = library.topics.find(topic=>topic.id===library.links[meeting??''])?.template;
   const [availableTemplates, setAvailableTemplates] = useState<Array<{
     id: string;
     name: string;
     description: string;
   }>>([]);
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('auto');
+  const [manual, setManual] = useState<{meeting?:string;id:string}>();
+  const selectedTemplate = manual && manual.meeting===meeting ? manual.id : preferred && availableTemplates.some(item=>item.id===preferred) ? preferred : 'auto';
 
   // Fetch available templates on mount and whenever user edits/imports templates
   useEffect(() => {
@@ -23,6 +28,8 @@ export function useTemplates() {
         setAvailableTemplates(templates);
       } catch (error) {
         console.error('Failed to fetch templates:', error);
+      } finally {
+        finish(true);
       }
     };
     void fetchTemplates();
@@ -33,14 +40,15 @@ export function useTemplates() {
 
   // Handle template selection
   const handleTemplateSelection = useCallback((templateId: string, templateName: string) => {
-    setSelectedTemplate(templateId);
+    setManual({meeting,id:templateId});
     toast.success(templateId === 'auto' ? '已切换为自动摘要' : '已选择模板', {
       description: templateId === 'auto' ? '模型将根据原文内容自行组织摘要。' : `使用“${templateName}”模板生成纪要`,
     });
     
-  }, []);
+  }, [meeting]);
 
   return {
+    ready: library.ready && loaded,
     availableTemplates,
     selectedTemplate,
     handleTemplateSelection,

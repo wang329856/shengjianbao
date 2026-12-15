@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ReleaseSettings } from './ReleaseUpdate';
 import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { Check, Copy, Loader2, Mic, ShieldCheck, Sparkles } from 'lucide-react';
@@ -10,7 +11,7 @@ import { Button } from './ui/button';
 import { formatEnvironmentMarkdown, type DiagnosticEnvironment } from '@/lib/model-diagnostics';
 
 export function About() {
-  const [version, setVersion] = useState('0.11.4');
+  const [version, setVersion] = useState('0.12.1');
   const [copyingEnv, setCopyingEnv] = useState(false);
   const [copiedEnv, setCopiedEnv] = useState(false);
 
@@ -58,6 +59,7 @@ export function About() {
         </span>
       </div>
 
+      <ReleaseSettings/>
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-xl border border-border/60 bg-secondary/40 p-3 text-center">
           <Mic className="mx-auto mb-1.5 h-4 w-4 text-primary" aria-hidden="true" />

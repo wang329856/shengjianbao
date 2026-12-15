@@ -38,7 +38,8 @@ pub struct TranscriptUpdate {
     pub sequence_id: u64,
     pub chunk_start_time: f64, // Legacy field, kept for compatibility
     pub is_partial: bool,
-    pub confidence: f32,
+    pub confidence: Option<f32>,
+    pub recognition: Option<serde_json::Value>,
     // NEW: Recording-relative timestamps for playback sync
     pub audio_start_time: f64, // Seconds from recording start (e.g., 125.3)
     pub audio_end_time: f64,   // Seconds from recording start (e.g., 128.6)
@@ -52,13 +53,14 @@ pub struct TranscriptUpdate {
 pub fn start_transcription_task<R: Runtime>(
     app: AppHandle<R>,
     transcription_receiver: tokio::sync::mpsc::UnboundedReceiver<AudioChunk>,
+    hints: Option<String>,
 ) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         info!("🚀 Starting optimized parallel transcription task - guaranteeing zero chunk loss");
 
         match super::bailian_streaming::selected_config(&app).await {
             Ok(Some(config)) => {
-                super::bailian_streaming::run(&app, config, transcription_receiver).await;
+                super::bailian_streaming::run(&app, config, transcription_receiver, hints).await;
                 return;
             }
             Ok(None) => {}
@@ -231,13 +233,14 @@ pub fn start_transcription_task<R: Runtime>(
 
                                         let update = TranscriptUpdate {
                                             speaker,
-                                            text: transcript,
+                                            text: transcript.clone(),
                                             timestamp: format_current_timestamp(), // Wall-clock for reference
                                             source: "Audio".to_string(),
                                             sequence_id,
                                             chunk_start_time: chunk_timestamp, // Legacy compatibility
                                             is_partial,
-                                            confidence: confidence_opt.unwrap_or(0.85), // Default for providers without confidence
+                                            confidence: confidence_opt.filter(|score| (0.0..=1.0).contains(score)),
+                                            recognition: Some(serde_json::json!({"source":engine_name,"raw":transcript})),
                                             // NEW: Recording-relative timestamps for sync
                                             audio_start_time,
                                             audio_end_time,

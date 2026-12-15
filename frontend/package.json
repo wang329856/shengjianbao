@@ -1,6 +1,6 @@
 {
     "name": "shengjian",
-    "version": "0.11.4",
+  "version": "0.12.1",
     "private": true,
     "packageManager": "pnpm@10.28.2",
     "main": "electron/main.js",

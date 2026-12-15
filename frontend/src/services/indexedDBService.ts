@@ -16,6 +16,8 @@ export interface MeetingMetadata {
 }
 
 export interface StoredTranscript {
+  recognition?: unknown;
+  manual?: boolean;
   id?: number;                // Auto-increment primary key
   meetingId: string;          // Foreign key to meetings store
   text: string;               // Transcript text

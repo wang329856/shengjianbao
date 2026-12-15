@@ -1,4 +1,5 @@
 'use client';
+import { SessionHints, TopicPicker } from '@/components/Notebooks';
 
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -174,6 +175,8 @@ export function TranscriptPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="转写工具栏">
+            <TopicPicker disabled={isStopping || isProcessingStop}/>
+            {!isRecording && !isStopping && !isProcessingStop && transcriptModelConfig?.provider==='meeting-api' && <SessionHints/>}
             {!isRecording && !isStopping && !isProcessingStop && (
               <>
                 <TranscriptionModeToggle

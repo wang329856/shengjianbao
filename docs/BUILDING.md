@@ -7,6 +7,15 @@
 3. 准备 `frontend/src-tauri/binaries`。目录中需有 `ffmpeg-x86_64-pc-windows-msvc.exe`、`sherpa/` 下的 CPU 版 sherpa-onnx 与 ONNX Runtime 动态库、`qwen-gpu-slim/sherpa-onnx-c-api.dll` 以及 `qwen-gpu-slim/llama-helper-cuda.exe`。最后一项由 `cargo build --release -p llama-helper --features cuda` 生成的 `target/release/llama-helper.exe` 复制并重命名。先复制再编译 CPU 版本。GPU 版 sherpa 的构建可参考 `scripts/build-sherpa-qwen-gpu.ps1`。使用前核对各依赖的来源、版本与许可。
 4. 运行 `.\scripts\build-windows-slim.ps1`，输出位于 `target/release/bundle/nsis`。发布前在干净环境中检查各可执行文件内的构建路径、校验值与实际运行表现。
 
+## Windows 应用内更新（v0.12.0 起）
+
+客户端只查询 `wang329856/shengjianbao` 的最新正式 release。默认关闭启动检查。用户确认后才下载和安装。安装包必须为 `Shengjian_<版本>_x64-setup.exe`，版本与 `v<版本>` 标签一致。旧版没有此更新器，需要手动安装一次。
+
+1. 发布者保留原始 Ed25519 私钥，默认位置为当前用户目录的 `.shengjian-release/ed25519.pem`，也可以通过 `SHENGJIAN_SIGNING_KEY` 指定。请单独加密备份，禁止放入项目、公开源代码包、安装包或 release 附件。`node scripts/sign-release.cjs --public` 仅输出公钥。
+2. 准备好最终名称的安装包后运行 `node scripts/sign-release.cjs <安装包路径>`。该命令验证公钥是否与 `frontend/src-tauri/src/updates.rs` 一致，生成同名 `.exe.sig` 和 `SHA256SUMS.txt`。签名消息是 UTF-8 的文件名、字节数和小写 SHA-256，各以 LF 结尾。不能在签名后修改安装包。
+3. 在 release 草稿中放入安装包、签名及摘要，确认三者对应再发布。缺少签名、预发布或非更高版本都不会触发安装。这里的签名用于应用内更新验证，不能替代 Windows Authenticode。
+4. 仅为独立发行的新分支首次建立信任根时才运行 `node scripts/sign-release.cjs --init`，并将输出的公钥写入该分支客户端。已发行客户端不能自动信任新公钥。
+
 ## 旧版和上游构建参考
 
 以下为历史构建方式。当前 Windows 发行版以前述通用构建流程为准。

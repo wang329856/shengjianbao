@@ -53,9 +53,14 @@ impl TranscriptsRepository {
         // 2. Save each transcript segment with audio timing fields
         for segment in ordered {
             let transcript_id = format!("transcript-{}", Uuid::new_v4());
+            let metadata = segment.recognition.clone().filter(|value| value.is_object()).map(|mut data| {
+                data["confidence"] = serde_json::json!(segment.confidence);
+                data["sourceId"] = serde_json::json!(segment.id);
+                data.to_string()
+            });
             let result = sqlx::query(
-                "INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration, speaker)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                "INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration, speaker, recognition)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
             )
             .bind(&transcript_id)
             .bind(&meeting_id)
@@ -65,6 +70,7 @@ impl TranscriptsRepository {
             .bind(segment.audio_end_time)
             .bind(segment.duration)
             .bind(&segment.speaker)
+            .bind(metadata)
             .execute(&mut *transaction)
             .await;
 
@@ -75,6 +81,9 @@ impl TranscriptsRepository {
                 );
                 transaction.rollback().await?;
                 return Err(e);
+            }
+            if segment.manual {
+                sqlx::query("INSERT INTO manual_speaker_assignments VALUES (?)").bind(&transcript_id).execute(&mut *transaction).await?;
             }
         }
 

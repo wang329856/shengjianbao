@@ -76,7 +76,7 @@ export default function PageContent({
 
   // Custom hooks
   const meetingData = useMeetingData({ meeting, summaryData, onMeetingUpdated });
-  const templates = useTemplates();
+  const templates = useTemplates(meeting.id);
 
   // Callback to register the modal open function
   const handleRegisterModalOpen = (openFn: () => void) => {
@@ -155,7 +155,7 @@ export default function PageContent({
   // Auto-generate only after the model configuration has settled.
   useEffect(() => {
     if (
-      !shouldAutoGenerate
+      !shouldAutoGenerate || !templates.ready
       || summaryGeneration.summaryStatus !== 'idle'
       || isModelConfigLoading || !detailReady
       || meetingData.transcripts.length === 0
@@ -170,6 +170,7 @@ export default function PageContent({
     void summaryGeneration.handleGenerateSummary('');
   }, [
     shouldAutoGenerate,
+    templates.ready,
     detailReady,
     meeting.id,
     meetingData.transcripts.length,

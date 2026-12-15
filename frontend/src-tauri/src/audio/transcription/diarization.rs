@@ -22,6 +22,7 @@ impl Drop for Guard {
 pub async fn diarize_meeting<R: Runtime>(
     app: AppHandle<R>,
     meeting_id: String,
+    options: Option<Refinement>,
 ) -> Result<usize, String> {
     let _meeting_job = crate::audio::common::try_acquire_meeting_job()?;
     if crate::audio::recording_commands::is_recording().await {
@@ -39,7 +40,7 @@ pub async fn diarize_meeting<R: Runtime>(
         return Err("已有说话人识别任务正在运行".into());
     }
     let _guard = Guard;
-    diarize_inner(app, meeting_id).await
+    diarize_inner(app, meeting_id, options).await
 }
 
 fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
@@ -172,8 +173,19 @@ fn extract_segment_audio(audio_16k: &[f32], start_sec: f64, end_sec: f64) -> Opt
     Some(audio_16k[offset..offset + window].to_vec())
 }
 
-async fn diarize_inner<R: Runtime>(app: AppHandle<R>, meeting_id: String) -> Result<usize, String> {
-    let config = load_config(&app)?;
+#[derive(serde::Deserialize)]
+pub struct Refinement {
+    model: String,
+    count: Option<u32>,
+}
+
+async fn diarize_inner<R: Runtime>(app: AppHandle<R>, meeting_id: String, options: Option<Refinement>) -> Result<usize, String> {
+    let mut config = load_config(&app)?;
+    if let Some(options) = options {
+        if options.count.is_some_and(|count| !(1..=50).contains(&count)) { return Err("人数应为 1–50 或留空".into()); }
+        config.num_speakers = options.count.map(|count| count as _);
+        if !options.model.is_empty() { config.speaker_model = options.model; }
+    }
     let (model_id, model_path) =
         speaker_models::resolve_model_path(&app, &config.speaker_model).ok_or_else(|| {
             "未找到可用的本机说话人模型（assets/campplus.onnx），请检查安装包或重新下载模型"
@@ -310,11 +322,12 @@ async fn diarize_inner<R: Runtime>(app: AppHandle<R>, meeting_id: String) -> Res
     Ok(labeled_count)
 }
 
-fn match_named_speakers(old: &[Option<&str>], clusters: &[Option<usize>], manual: &[bool]) -> Vec<Option<String>> {
-    let named = |name: &str| {
+pub(crate) fn named(name: &str) -> bool {
         !name.trim().is_empty() && !["说话人", "Speaker", "speaker"].iter().any(|prefix|
                 name.strip_prefix(*prefix).is_some_and(|suffix| suffix.trim_matches([' ', '_', '-']).parse::<usize>().is_ok()))
-    };
+}
+
+fn match_named_speakers(old: &[Option<&str>], clusters: &[Option<usize>], manual: &[bool]) -> Vec<Option<String>> {
     let mut votes: HashMap<usize, HashMap<&str, usize>> = HashMap::new();
     let mut reserved = std::collections::HashSet::new();
     let stride = clusters.iter().flatten().copied().max().unwrap_or(1).max(1);

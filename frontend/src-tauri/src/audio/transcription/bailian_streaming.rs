@@ -72,8 +72,8 @@ pub(crate) async fn selected_config<R: Runtime>(
 
 #[derive(Debug, Clone, PartialEq)]
 enum Output {
-    Partial { text: String, start: f64, end: f64 },
-    Final { text: String, start: f64, end: f64, speaker: Option<String> },
+    Partial { text: String, start: f64, end: f64, fixed: String },
+    Final { text: String, start: f64, end: f64, speaker: Option<String>, words: Vec<Value>, stash:String },
     Clear,
 }
 
@@ -112,6 +112,7 @@ impl Results {
         {
             return Err("实时识别返回了无效时间戳".into());
         }
+        let tokens = sentence["words"].as_array().map(Vec::as_slice).unwrap_or_default();
         if final_result {
             let id = sentence
                 .get("sentence_id")
@@ -124,6 +125,13 @@ impl Results {
                 self.finals.retain(|old| *old >= id.saturating_sub(1024));
             }
             Ok(Some(Output::Final {
+                stash: sentence["stash"]["text"].as_str().or_else(||sentence["stash"].as_str()).unwrap_or_default().to_owned(),
+                words: tokens.iter().filter_map(|word| {
+                    let begin = word["begin_time"].as_f64()? / 1000.0;
+                    let finish = word["end_time"].as_f64()? / 1000.0;
+                    if begin < start || finish < begin || finish > end {return None;}
+                    Some(json!({"text":format!("{}{}",word["text"].as_str()?,word["punctuation"].as_str().unwrap_or_default()),"start":offset+begin,"end":offset+finish}))
+                }).collect(),
                 speaker: None,
                 text: text.into(),
                 start: offset + start,
@@ -131,6 +139,7 @@ impl Results {
             }))
         } else {
             Ok(Some(Output::Partial {
+                fixed: tokens.iter().take_while(|word|word["fixed"]==true).map(|word|format!("{}{}",word["text"].as_str().unwrap_or_default(),word["punctuation"].as_str().unwrap_or_default())).collect(),
                 text: text.into(),
                 start: offset + start,
                 end: offset + end,
@@ -176,16 +185,28 @@ async fn send<S: AsyncRead + AsyncWrite + Unpin>(
 }
 
 /// Returns true only after the input has closed AND the server acknowledged all finals.
+fn vocabulary(endpoint:&str, hints:Option<&str>) -> Value {
+    let Ok(url)=reqwest::Url::parse(endpoint) else {return json!({})};
+    if url.scheme()!="wss" || !matches!(url.host_str(),Some("dashscope.aliyuncs.com"|"dashscope-intl.aliyuncs.com")) {return json!({});}
+    let mut seen=HashSet::new();
+    let entries:serde_json::Map<String,Value>=hints.unwrap_or_default().split(['\n',',','，','、']).map(str::trim)
+        .filter(|word|!word.is_empty() && word.chars().count()<=30 && seen.insert(*word)).take(200)
+        .map(|word|(word.to_owned(),json!(3))).collect();
+    Value::Object(entries)
+}
+
 async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
     mut ws: WebSocketStream<S>,
     first: AudioChunk,
     rx: &mut tokio::sync::mpsc::Receiver<AudioChunk>,
     language: Option<&str>,
     mut speakers: Option<&mut LiveSpeakers>,
+    hotwords: &Value,
     mut output: impl FnMut(Output),
 ) -> Result<bool, String> {
     let task = uuid::Uuid::new_v4().to_string();
     let mut parameters = json!({"format":"pcm", "sample_rate":first.sample_rate, "heartbeat":true});
+    if hotwords.as_object().is_some_and(|entries|!entries.is_empty()) {parameters["vocabulary"]=hotwords.clone();}
     if let Some(language) = language.filter(|s| !matches!(*s, "auto" | "auto-translate")) {
         parameters["language_hints"] = json!([language]);
     }
@@ -306,7 +327,9 @@ pub(crate) async fn run<R: Runtime>(
     app: &AppHandle<R>,
     config: MeetingApiConfig,
     mut input: UnboundedReceiver<AudioChunk>,
+    hints: Option<String>,
 ) {
+    let hotwords = vocabulary(&config.endpoint,hints.as_deref());
     // Never let a slow network grow the existing capture channel. When full,
     // drop a window; the explicit timeline discontinuity causes a warning and
     // a new server task rather than silently corrupting recording timestamps.
@@ -329,15 +352,15 @@ pub(crate) async fn run<R: Runtime>(
     });
     let session = uuid::Uuid::new_v4().to_string();
     let mut revision = 0u64;
-    let mut preview = |text: &str, kind: &str, start: f64, end: f64| {
+    let mut preview = |text: &str, kind: &str, start: f64, end: f64, fixed:&str| {
         revision += 1;
         let _ = app.emit(
             "transcription-preview",
-            json!({"sessionId":session,"revision":revision,
+            json!({"sessionId":session,"revision":revision,"fixed":fixed,
             "text":text,"kind":kind,"audioStartTime":start,"audioEndTime":end}),
         );
     };
-    preview("", "start", 0.0, 0.0);
+    preview("", "start", 0.0, 0.0, "");
     let mut failures = 0u32;
     let language = crate::get_language_preference_internal();
     let mut speakers = if config.live_diarize {
@@ -389,16 +412,18 @@ pub(crate) async fn run<R: Runtime>(
                 &mut rx,
                 language.as_deref(),
                 speakers.as_mut(),
+                &hotwords,
                 |result| match result {
-                    Output::Partial { text, start, end } => {
+                    Output::Partial { text, start, end, fixed } => {
                         had_result = true;
-                        preview(&text, "partial", start, end);
+                        preview(&text, "partial", start, end, &fixed);
                     }
-                    Output::Clear => preview("", "clear", 0.0, 0.0),
-                    Output::Final { text, start, end, speaker } => {
+                    Output::Clear => preview("", "clear", 0.0, 0.0, ""),
+                    Output::Final { text, start, end, speaker, words, stash } => {
                         had_result = true;
                         let _ = app.emit("speech-detected", json!({"message":"已检测到发言"}));
                         let update = super::worker::TranscriptUpdate {
+                            recognition: Some(json!({"raw":text,"words":words,"source":MODEL})),
                             speaker,
                             text,
                             timestamp: chrono::Local::now().format("%H:%M:%S").to_string(),
@@ -406,13 +431,13 @@ pub(crate) async fn run<R: Runtime>(
                             sequence_id: SEQUENCE.fetch_add(1, Ordering::SeqCst),
                             chunk_start_time: start,
                             is_partial: false,
-                            confidence: 0.85,
+                            confidence: None,
                             audio_start_time: start,
                             audio_end_time: end,
                             duration: end - start,
                         };
                         let _ = app.emit("transcript-update", update);
-                        preview("", "clear", start, end);
+                        preview(&stash, if stash.is_empty(){"clear"}else{"partial"}, end, end, "");
                     }
                 },
             )
@@ -429,7 +454,7 @@ pub(crate) async fn run<R: Runtime>(
                     failures = 0;
                 }
                 failures += 1;
-                preview("", "clear", 0.0, 0.0);
+                preview("", "clear", 0.0, 0.0, "");
                 let message = if failures < 3 {
                     format!(
                         "{}。正在重连；录音继续保存，缺失文字可在会后重新转写。",
@@ -445,7 +470,7 @@ pub(crate) async fn run<R: Runtime>(
             }
         }
     }
-    preview("", "clear", 0.0, 0.0);
+    preview("", "clear", 0.0, 0.0, "");
     bridge.abort();
     let _ = app.emit(
         "transcription-queue-complete",
@@ -508,6 +533,7 @@ mod tests {
         assert_eq!(
             r.parse(&sentence(1, true), 7200.0, 0.05).unwrap(),
             Some(Output::Final {
+                words:vec![],stash:String::new(),
                 speaker: None,
                 text: "测试。".into(),
                 start: 7200.0,
@@ -530,6 +556,8 @@ mod tests {
             let run: Value = serde_json::from_str(&run).unwrap();
             assert_eq!(run.pointer("/payload/model").unwrap(), MODEL);
             assert_eq!(run.pointer("/payload/parameters/heartbeat").unwrap(), true);
+            assert_eq!(run["payload"]["parameters"]["vocabulary"],json!({"术语":3}));
+            assert_eq!(run["payload"]["input"],json!({}));
             let task = run["header"]["task_id"].as_str().unwrap();
             ws.send(Message::Text(
                 json!({"header":{"event":"task-started","task_id":task}}).to_string(),
@@ -562,7 +590,7 @@ mod tests {
         drop(tx);
         let mut outputs = Vec::new();
         assert!(
-            connection(ws, chunk(7200.0), &mut rx, None, None, |o| outputs.push(o))
+            connection(ws, chunk(7200.0), &mut rx, None, None, &json!({"术语":3}), |output| outputs.push(output))
                 .await
                 .unwrap()
         );
@@ -619,7 +647,7 @@ mod tests {
         let mut outputs = Vec::new();
         let ended = timeout(
             Duration::from_secs(5),
-            connection(ws, chunk(3600.0), &mut rx, None, None, |o| outputs.push(o)),
+            connection(ws, chunk(3600.0), &mut rx, None, None, &json!({}), |output| outputs.push(output)),
         )
         .await
         .unwrap()
@@ -633,6 +661,7 @@ mod tests {
         assert_eq!(
             outputs[0],
             Output::Final {
+                words:vec![],stash:String::new(),
                 speaker: None,
                 text: "测试。".into(),
                 start: 3600.0,
@@ -640,6 +669,21 @@ mod tests {
             }
         );
         server.await.unwrap();
+    }
+
+    #[test]
+    fn explicit_hints_and_word_timing_are_session_scoped() {
+        let endpoint="wss://dashscope.aliyuncs.com/api-ws/v1/inference";
+        assert_eq!(vocabulary(endpoint,None),json!({}));
+        assert_eq!(vocabulary("wss://custom.invalid",Some("术语")),json!({}));
+        assert_eq!(vocabulary(endpoint,Some("术语，术语、阿明,项目\r\nLM Studio")),json!({"术语":3,"阿明":3,"项目":3,"LM Studio":3}));
+        let mut message=sentence(1,false);
+        let mut results=Results::default();
+        message["payload"]["output"]["sentence"]["words"]=json!([{"text":"测试","fixed":true,"begin_time":10,"end_time":40}]);
+        assert!(matches!(results.parse(&message,2.,0.05).unwrap(),Some(Output::Partial{fixed,..}) if fixed=="测试"));
+        message["payload"]["output"]["sentence"]["sentence_end"]=json!(true);
+        message["payload"]["output"]["sentence"]["stash"]=json!({"text":"下句"});
+        assert!(matches!(results.parse(&message,2.,0.05).unwrap(),Some(Output::Final{words,stash,text,..}) if words[0]["start"]==2.01 && stash=="下句" && text=="测试。"));
     }
 
     #[test]
@@ -655,7 +699,7 @@ mod tests {
             audio_end_time: 7201.0,
             duration: 1.0,
             display_time: "02:00:00".into(),
-            confidence: 0.85,
+            confidence: None, recognition: None, manual:false,
             sequence_id: 100,
         });
         let rows = moved_owner.unwrap().get_transcript_segments();

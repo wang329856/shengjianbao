@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { TopicPicker } from '@/components/Notebooks';
 import {
   Upload,
   Globe,
@@ -263,6 +264,7 @@ export function ImportAudioDialog({
               : "导入音频并创建带转写记录的新会议"}
           </DialogDescription>
         </DialogHeader>
+        {!isProcessing && <TopicPicker kind="importing"/>}
 
         <div className="space-y-4 py-4">
           {/* File selection / info */}

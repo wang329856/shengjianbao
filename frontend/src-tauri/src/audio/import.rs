@@ -1214,6 +1214,7 @@ mod tests {
         let segments = vec![
             TranscriptSegment {
                 id: "t-1".to_string(),
+                manual:false, recognition:None, confidence:None,
                 speaker: None,
                 text: "Hello world".to_string(),
                 timestamp: "2024-01-01T00:00:00Z".to_string(),
@@ -1223,6 +1224,7 @@ mod tests {
             },
             TranscriptSegment {
                 id: "t-2".to_string(),
+                manual:false, recognition:None, confidence:None,
                 speaker: None,
                 text: "Second segment".to_string(),
                 timestamp: "2024-01-01T00:00:01Z".to_string(),

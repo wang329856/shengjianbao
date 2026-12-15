@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 export const invokeTranscriptEdit = <T,>(command: string, args: Record<string, unknown>) => invoke<T>(command, args);
 
 export interface EditableTranscript {
+  recognition?: string | null;
   id: string;
   text: string;
   speaker: string | null;
@@ -42,5 +43,20 @@ export function canSplitAt(text: string, cursor: number): boolean {
 export function estimateSplitTime(text: string, cursor: number, segment: EditableTranscript): string {
   const { audioStartTime: start, audioEndTime: end } = segment;
   if (!canSplitAt(text, cursor) || start === null || end === null || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || start < 0) return '';
+  if (segment.recognition && segment.text===text) {
+    try {
+      const data=JSON.parse(segment.recognition);
+      if (Array.isArray(data?.words) && typeof data.raw==='string') {
+        const words=data.words.filter((word:{start:number;end:number})=>word.start>=start && word.end<=end);
+        if (words.map((word:{text:string})=>word.text).join('')===text) {
+          let position=0;
+          for (const word of words) {
+            position+=word.text.length;
+            if (position===cursor && Number.isFinite(word.end) && word.end>start && word.end<end) return word.end.toFixed(3);
+          }
+        }
+      }
+    } catch {}
+  }
   return (start + (end - start) * cursor / text.length).toFixed(3);
 }

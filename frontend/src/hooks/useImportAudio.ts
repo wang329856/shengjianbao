@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, UnlistenFn } from '@tauri-apps/api/event';
 import { applyPinnedSummaryLanguageToMeeting } from '@/lib/summary-language-preferences';
 import { toast } from 'sonner';
+import { pendingTopic, fileMeeting } from '@/components/Notebooks';
 
 export interface AudioFileInfo {
   path: string;
@@ -73,6 +74,7 @@ export function useImportAudio({
 
   // Cancellation guard: prevents late events from updating state after cancel
   const isCancelledRef = useRef(false);
+  const destination = useRef('');
 
   // Set up event listeners (registered once, use refs for callbacks)
   
@@ -119,6 +121,7 @@ useEffect(()=>{
                 setStatus("complete");
                 setProgress(null);
                 try {
+                    await fileMeeting(event.payload.meeting_id,'importing',destination.current);
                     await applyPinnedSummaryLanguageToMeeting(event.payload.meeting_id);
                 } catch (error) {
                     console.warn("Failed to apply pinned summary language to imported meeting:", error);
@@ -220,6 +223,7 @@ useEffect(()=>{
           
         }
 
+        destination.current = pendingTopic('importing');
         await invoke('start_import_audio_command', {
           sourcePath,
           title,

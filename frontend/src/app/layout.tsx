@@ -3,6 +3,7 @@
 import './globals.css'
 
 import Sidebar from '@/components/Sidebar'
+import { ReleaseUpdate } from '@/components/ReleaseUpdate'
 import { SidebarProvider } from '@/components/Sidebar/SidebarProvider'
 import MainContent from '@/components/MainContent'
 import { Toaster, toast } from 'sonner'
@@ -254,6 +255,7 @@ export default function RootLayout({
             跳至主内容
           </a>
           <RecordingStateProvider>
+            <ReleaseUpdate/>
             <TranscriptProvider>
               <ConfigProvider>
                 <OllamaDownloadProvider>

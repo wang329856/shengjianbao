@@ -7,6 +7,8 @@ use tauri::{AppHandle, Emitter, Runtime};
 #[derive(Debug, Clone, Serialize, sqlx::FromRow)]
 #[serde(rename_all = "camelCase")]
 pub struct EditSegment {
+    #[sqlx(default)]
+    pub recognition: Option<String>,
     pub id: String,
     #[sqlx(rename = "transcript")]
     pub text: String,
@@ -31,6 +33,8 @@ pub struct TranscriptEditResult {
 
 #[derive(sqlx::FromRow)]
 struct StoredSegment {
+    #[sqlx(default)]
+    recognition: Option<String>,
     id: String,
     transcript: String,
     speaker: Option<String>,
@@ -43,6 +47,7 @@ struct StoredSegment {
 impl StoredSegment {
     fn public(&self) -> EditSegment {
         EditSegment {
+            recognition:self.recognition.clone(),
             id: self.id.clone(),
             text: self.transcript.clone(),
             speaker: self.speaker.clone(),
@@ -220,6 +225,8 @@ async fn edit(pool: &SqlitePool, meeting: &str, operation: Edit<'_>) -> Result<u
                 .bind(old.segment_order + 1).execute(&mut *tx).await.map_err(|e| e.to_string())?;
             sqlx::query("INSERT INTO manual_speaker_assignments SELECT ? FROM manual_speaker_assignments WHERE transcript_id=?")
                 .bind(&new_id).bind(id).execute(&mut *tx).await.map_err(|e| e.to_string())?;
+            sqlx::query("UPDATE transcripts SET recognition=(SELECT recognition FROM transcripts WHERE id=?) WHERE id=?")
+                .bind(id).bind(&new_id).execute(&mut *tx).await.map_err(|error| error.to_string())?;
             sqlx::query("INSERT INTO diarization_undo SELECT meeting_id, ?, previous_speaker, assigned_speaker FROM diarization_undo WHERE transcript_id=?")
                 .bind(&new_id).bind(id).execute(&mut *tx).await.map_err(|e| e.to_string())?;
             2
@@ -832,6 +839,7 @@ mod tests {
     async fn automatic_save_sorts_and_full_and_paginated_reads_agree() {
         let pool = fixture().await;
         let make = |id: &str, start: Option<f64>| crate::api::TranscriptSegment {
+            manual:false, recognition:None, confidence:None,
             speaker: Some("说话人 1".into()),
             id: id.into(),
             text: id.into(),

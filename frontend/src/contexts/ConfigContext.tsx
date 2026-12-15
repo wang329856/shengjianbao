@@ -61,7 +61,8 @@ interface ConfigContextType {
 
   // UI preferences
   showConfidenceIndicator: boolean;
-  toggleConfidenceIndicator: (checked: boolean) => void;
+  confidenceProblems: boolean;
+  toggleConfidenceIndicator: (checked: boolean, problems?: boolean) => void;
 
   // Beta features
   betaFeatures: BetaFeatures;
@@ -148,6 +149,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   });
 
   // UI preferences state
+  const [confidenceProblems,setConfidenceProblems] = useState(() => typeof window !== 'undefined' && localStorage.getItem('confidenceProblems') === 'true');
   const [showConfidenceIndicator, setShowConfidenceIndicator] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('showConfidenceIndicator');
@@ -375,9 +377,11 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   };
 
   // Toggle confidence indicator with localStorage persistence
-  const toggleConfidenceIndicator = useCallback((checked: boolean) => {
+  const toggleConfidenceIndicator = useCallback((checked: boolean, problems = false) => {
     setShowConfidenceIndicator(checked);
+    setConfidenceProblems(problems);
     if (typeof window !== 'undefined') {
+      localStorage.setItem('confidenceProblems', String(problems));
       localStorage.setItem('showConfidenceIndicator', checked.toString());
     }
     // Trigger a custom event to notify other components
@@ -497,6 +501,7 @@ setBetaFeatures((prev)=>{
     selectedLanguage,
     setSelectedLanguage: handleSetSelectedLanguage,
     showConfidenceIndicator,
+    confidenceProblems,
     toggleConfidenceIndicator,
     betaFeatures,
     toggleBetaFeature,
@@ -520,6 +525,7 @@ setBetaFeatures((prev)=>{
     selectedLanguage,
     handleSetSelectedLanguage,
     showConfidenceIndicator,
+    confidenceProblems,
     toggleConfidenceIndicator,
     betaFeatures,
     toggleBetaFeature,

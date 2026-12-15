@@ -654,15 +654,15 @@ impl WhisperEngine {
                 Err(_) => continue,
             };
 
-            // Calculate confidence based on segment length and duration (simplified approach)
-            let segment_length = segment_text.len() as f32;
-            let segment_confidence = if segment_length > 0.0 {
-                (segment_length / 100.0).min(0.9) + 0.1 // 0.1 to 1.0 confidence based on text length
-            } else {
-                0.1
-            };
-            total_confidence += segment_confidence;
-            segment_count += 1;
+            for token in 0..state.full_n_tokens(i).unwrap_or_default() {
+                if !state.full_get_token_id(i, token).is_ok_and(|id| id < ctx.token_eot()) { continue; }
+                if let Ok(probability) = state.full_get_token_prob(i, token) {
+                    if (0.0..=1.0).contains(&probability) {
+                        total_confidence += probability;
+                        segment_count += 1;
+                    }
+                }
+            }
 
             let cleaned_text = segment_text.trim();
             if !cleaned_text.is_empty() {
@@ -679,7 +679,7 @@ impl WhisperEngine {
         let avg_confidence = if segment_count > 0 {
             total_confidence / segment_count as f32
         } else {
-            0.0
+            f32::NAN
         };
 
         Ok((cleaned_result, avg_confidence, is_partial))

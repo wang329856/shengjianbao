@@ -321,13 +321,14 @@ async fn prepare_audio_for_recording(
 
 /// Start recording with default devices
 pub async fn start_recording<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
-    start_recording_with_meeting_name(app, None).await
+    start_recording_with_meeting_name(app, None, None).await
 }
 
 /// Start recording with default devices and optional meeting name
 pub async fn start_recording_with_meeting_name<R: Runtime>(
     app: AppHandle<R>,
     meeting_name: Option<String>,
+    hints: Option<String>,
 ) -> Result<(), String> {
     info!("Starting recording with default devices");
 
@@ -467,6 +468,7 @@ pub async fn start_recording_with_meeting_name<R: Runtime>(
                     duration: update.duration,
                     display_time: update.timestamp.clone(), // Use wall-clock timestamp for display
                     confidence: update.confidence,
+                    recognition: update.recognition, manual: false,
                     sequence_id: update.sequence_id,
                 };
 
@@ -480,7 +482,7 @@ pub async fn start_recording_with_meeting_name<R: Runtime>(
     }
 
     // Start optimized parallel transcription task and store handle
-    let task_handle = transcription::start_transcription_task(app.clone(), transcription_receiver);
+    let task_handle = transcription::start_transcription_task(app.clone(), transcription_receiver, hints);
     {
         let mut global_task = TRANSCRIPTION_TASK.lock().unwrap();
         *global_task = Some(task_handle);
@@ -507,7 +509,7 @@ pub async fn start_recording_with_devices<R: Runtime>(
     mic_device_name: Option<String>,
     system_device_name: Option<String>,
 ) -> Result<(), String> {
-    start_recording_with_devices_and_meeting(app, mic_device_name, system_device_name, None).await
+    start_recording_with_devices_and_meeting(app, mic_device_name, system_device_name, None, None).await
 }
 
 /// Start recording with specific devices and optional meeting name
@@ -516,6 +518,7 @@ pub async fn start_recording_with_devices_and_meeting<R: Runtime>(
     mic_device_name: Option<String>,
     system_device_name: Option<String>,
     meeting_name: Option<String>,
+    hints: Option<String>,
 ) -> Result<(), String> {
     info!("Starting recording with selected devices");
 
@@ -652,6 +655,7 @@ pub async fn start_recording_with_devices_and_meeting<R: Runtime>(
                     duration: update.duration,
                     display_time: update.timestamp.clone(), // Use wall-clock timestamp for display
                     confidence: update.confidence,
+                    recognition: update.recognition, manual: false,
                     sequence_id: update.sequence_id,
                 };
 
@@ -665,7 +669,7 @@ pub async fn start_recording_with_devices_and_meeting<R: Runtime>(
     }
 
     // Start optimized parallel transcription task and store handle
-    let task_handle = transcription::start_transcription_task(app.clone(), transcription_receiver);
+    let task_handle = transcription::start_transcription_task(app.clone(), transcription_receiver, hints);
     {
         let mut global_task = TRANSCRIPTION_TASK.lock().unwrap();
         *global_task = Some(task_handle);

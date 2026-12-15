@@ -129,6 +129,8 @@ pub struct MeetingDetails {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MeetingTranscript {
+    pub recognition: Option<serde_json::Value>,
+    pub confidence: Option<f64>,
     pub speaker: Option<String>,
     pub id: String,
     pub text: String,
@@ -179,8 +181,12 @@ pub struct SaveTranscriptRequest {
     pub transcripts: Vec<TranscriptSegment>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TranscriptSegment {
+    #[serde(default)]
+    pub manual: bool,
+    pub recognition: Option<serde_json::Value>,
+    pub confidence: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub speaker: Option<String>,
     pub id: String,
@@ -850,6 +856,8 @@ pub async fn api_get_meeting_transcripts<R: Runtime>(
             let meeting_transcripts = transcripts
                 .into_iter()
                 .map(|t| MeetingTranscript {
+                    confidence: t.score(),
+                    recognition: t.metadata(),
                     speaker: t.speaker,
                     id: t.id,
                     text: t.transcript,

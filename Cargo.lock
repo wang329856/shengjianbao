@@ -5533,7 +5533,7 @@ dependencies = [
 
 [[package]]
 name = "shengjian"
-version = "0.11.4"
+version = "0.12.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5571,8 +5571,10 @@ dependencies = [
  "realfft",
  "regex",
  "reqwest 0.11.27",
+ "ring",
  "ringbuf",
  "rubato 0.15.0",
+ "semver",
  "serde",
  "serde_json",
  "serde_yaml",

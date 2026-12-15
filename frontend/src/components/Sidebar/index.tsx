@@ -28,6 +28,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { useRecordingState } from '@/contexts/RecordingStateContext';
+import { useTopicBrowser } from '@/components/Notebooks';
 import { useImportDialog } from '@/contexts/ImportDialogContext';
 import { useConfig } from '@/contexts/ConfigContext';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,7 @@ interface SidebarItem {
 
 const Sidebar: React.FC = () => {
   const router = useRouter();
+  const browser = useTopicBrowser(() => router.push('/'));
   const pathname = usePathname();
   const {
     currentMeeting,
@@ -330,6 +332,7 @@ const Sidebar: React.FC = () => {
     const fullTime = formatMeetingFullTime(item.created_at);
 
     const navigateToItem = () => {
+      if (browser.selected && isMeetingItem) return browser.toggle(item.id);
       setCurrentMeeting({ id: item.id, title: item.title, created_at: item.created_at });
       const basePath = item.id.startsWith('intro-call')
         ? '/'
@@ -342,6 +345,8 @@ const Sidebar: React.FC = () => {
     return (
       <div
         key={item.id}
+        draggable={isMeetingItem}
+        onDragStart={event => event.dataTransfer.setData('application/x-meeting',item.id)}
         role="button"
         tabIndex={0}
         aria-current={isActive ? 'page' : undefined}
@@ -361,6 +366,7 @@ const Sidebar: React.FC = () => {
               : 'border-border/45 bg-card/55 text-foreground/90 hover:border-primary/35 hover:bg-card/90 hover:text-foreground'
         }`}
       >
+        {browser.selected && isMeetingItem && <span className="text-xs text-primary">{browser.selected.includes(item.id) ? '☑ 已选择' : '☐ 选择'}</span>}
         {isActive && (
           <span
             aria-hidden="true"
@@ -588,7 +594,7 @@ const Sidebar: React.FC = () => {
                 .filter((item) => item.type === 'folder')
                 .map((folder) => {
                   const isExpanded = expandedFolders.has(folder.id);
-                  const children = folder.children ?? [];
+                  const children = (folder.children ?? []).filter(item => folder.id !== 'meetings' || browser.match(item));
                   const count = children.length;
                   const grouped = groupMeetingsByTime(children);
                   return (
@@ -659,6 +665,7 @@ const Sidebar: React.FC = () => {
 
                       {isExpanded && (
                         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-2 py-2">
+                          {folder.id === 'meetings' && browser.panel}
                           {children.length > 0 ? (
                             <div className="space-y-3">
                               {grouped.map((group) => (

@@ -3,7 +3,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { toast } from 'sonner';
 
-export interface PreviewState { sessionId: string | null; revision: number; text: string; }
+export interface PreviewState { sessionId: string | null; revision: number; text: string; fixed?:string; }
 export const EMPTY_PREVIEW: PreviewState = { sessionId: null, revision: 0, text: '' };
 export function reducePreview(state: PreviewState, event: unknown): PreviewState {
   if (event === null) return EMPTY_PREVIEW;
@@ -14,7 +14,8 @@ export function reducePreview(state: PreviewState, event: unknown): PreviewState
   if (state.sessionId && state.sessionId !== value.sessionId && value.kind !== 'start') return state;
   // Empty token packets are transport progress, not an instruction to remove
   // the visible paragraph. Only explicit lifecycle events clear the preview.
-  return { sessionId: value.sessionId, revision: value.revision, text: value.kind === 'partial' ? value.text || state.text : '' };
+  const fixed = typeof value.fixed==='string' && value.fixed && value.kind==='partial' && value.text.startsWith(value.fixed) ? value.fixed : '';
+  return { sessionId: value.sessionId, revision: value.revision, text: value.kind === 'partial' ? value.text || state.text : '', ...(fixed ? {fixed} : {}) };
 }
 
 /** Ephemeral only: never feeds saved transcripts, clipboard or summaries. */
@@ -52,6 +53,6 @@ export function LiveTranscriptionPreview({ active, paused, suspendScroll = false
       <span className="h-2 w-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
       增量预览 · 识别中，文字可能修订
     </p>
-    <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground" aria-live="polite">{preview.text}</p>
+    <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground" aria-live="polite">{preview.fixed ? <><strong>{preview.fixed}</strong>{preview.text.slice(preview.fixed.length)}</> : preview.text}</p>
   </div>;
 }

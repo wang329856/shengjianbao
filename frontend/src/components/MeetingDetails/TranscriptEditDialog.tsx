@@ -80,7 +80,7 @@ export function TranscriptEditDialog({ meetingId, transcriptId, disabled, playba
         <p className="text-sm text-gray-600">在上方文字中点击分段位置，再确认音频分界时间。</p>
         <label className="block text-sm">分界时间（秒，相对录音起点）<input aria-label="分段时间（秒）" type="number" min="0" step="0.001" value={splitTime} className="ml-2 w-32 rounded border p-1"
           onChange={event => { setSplitTime(event.target.value); setManualTime(true); }} /></label>
-        <p className="text-xs text-gray-500">{!manualTime && splitTime ? '当前按文字比例估算，可在回听后调整；不代表逐字对齐。' : !splitTime ? '未填写时间时会保留已知的外侧时间，新增分界的时间保持未知。' : '当前使用手动指定的分界时间。'}</p>
+        <p className="text-xs text-gray-500">{!manualTime && splitTime ? '优先使用匹配的词时间，缺失时按文字比例估算，可在回听后调整。' : !splitTime ? '未填写时间时会保留已知的外侧时间，新增分界的时间保持未知。' : '当前使用手动指定的分界时间。'}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={!canSplitAt(text, cursor)} onClick={() => { setManualTime(false); setSplitTime(estimateSplitTime(text, cursor, context.segment)); }}>按光标位置估算</Button>
           <Button variant="outline" disabled={!canUseTime} onClick={() => { setManualTime(true); setSplitTime(playbackTime!.toFixed(3)); }}>使用当前播放位置</Button>

@@ -69,6 +69,7 @@ pub(crate) fn create_transcript_segments(transcripts: &[(String, f64, f64)]) -> 
             let duration = end_seconds - start_seconds;
 
             TranscriptSegment {
+                manual:false, recognition:None, confidence:None,
                 speaker: None,
                 id: format!("transcript-{}", Uuid::new_v4()),
                 text: text.trim().to_string(),

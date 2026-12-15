@@ -1,4 +1,5 @@
 "use client";
+import { TopicPicker } from '@/components/Notebooks';
 
 import { Transcript, TranscriptSegmentData } from '@/types';
 import { useRecordingState } from '@/contexts/RecordingStateContext';
@@ -166,6 +167,7 @@ export function TranscriptPanel({
         />
       </div>
 
+      {meetingId && <div className="px-3 py-1"><TopicPicker meeting={meetingId}/></div>}
       {meetingId && <MeetingAudioPlayer playback={playback} follow={followPlayback} onFollowChange={setFollowPlayback} />}
 
       {findOpen && <TranscriptExplorer query={query} speaker={speaker} speakers={speakers}

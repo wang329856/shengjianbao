@@ -1,7 +1,8 @@
 'use client';
+import { useConfig } from '@/contexts/ConfigContext';
 
 interface ConfidenceIndicatorProps {
-  confidence: number;
+  confidence?: number | null;
   showIndicator?: boolean;
 }
 
@@ -9,10 +10,18 @@ export const ConfidenceIndicator: React.FC<ConfidenceIndicatorProps> = ({
   confidence,
   showIndicator = true,
 }) => {
-  // Don't render if preference is disabled
-  if (!showIndicator) {
-    return null;
+  const {showConfidenceIndicator, confidenceProblems} = useConfig();
+  if (!showIndicator || !showConfidenceIndicator) return null;
+  return <ConfidenceDot confidence={confidence} problemsOnly={confidenceProblems}/>;
+};
+
+export function ConfidenceDot({confidence, problemsOnly}: {confidence?: number|null; problemsOnly:boolean}) {
+  if (typeof confidence !== 'number' || !Number.isFinite(confidence) || confidence < 0 || confidence > 1) {
+    if (problemsOnly) return null;
+    const hint = '未评分：本段没有可用的模型置信度，不代表识别错误';
+    return <span tabIndex={0} role="img" title={hint} aria-label={hint} className="mt-2 h-3 w-3 shrink-0 rounded-full border-2 border-slate-500 dark:border-slate-400"/>;
   }
+  if (problemsOnly && confidence >= 0.8) return null;
 
   // Get color class based on confidence threshold
   const getColorClass = (conf: number): string => {
@@ -30,20 +39,17 @@ export const ConfidenceIndicator: React.FC<ConfidenceIndicatorProps> = ({
     return '低置信度';
   };
 
-  const confidencePercent = (confidence * 100).toFixed(0);
+  const confidencePercent = Math.floor(confidence * 100 + 1e-8);
   const colorClass = getColorClass(confidence);
   const label = getConfidenceLabel(confidence);
 
   return (
-    <div
-      className="flex items-center gap-1"
-      title={`置信度 ${confidencePercent}% - ${label}`}
+    <span
+      role="img"
+      className={`mt-2 h-3 w-3 shrink-0 rounded-full ${colorClass}`}
+      tabIndex={0}
+      title={`模型识别置信度 ${confidencePercent}% · ${label}，并非正确率${confidence<0.8?'，建议回听':''}`}
       aria-label={`转写置信度：${confidencePercent}%`}
-    >
-      <div
-        className={`w-2 h-2 rounded-full ${colorClass} transition-colors duration-200`}
-        role="status"
-      />
-    </div>
+    />
   );
 };

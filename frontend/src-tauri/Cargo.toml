@@ -1,6 +1,6 @@
 [package]
 name = "shengjian"
-version = "0.11.4"
+version = "0.12.1"
 description = "生煎包 - 小包记陪你记下每场好会"
 authors = ["Sujith S"]
 license = "MIT"
@@ -148,6 +148,8 @@ rand = "0.8.5"
 rayon = "1.10"
 rubato = "0.15.0"
 ringbuf = "0.4.8"
+ring = "0.17"
+semver = "1"
 tempfile = "3.3.0"
 whatlang = "0.16.4"
 

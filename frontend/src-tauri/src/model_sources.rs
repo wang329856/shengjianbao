@@ -14,8 +14,8 @@
 
 /// Shared User-Agent for model downloads. See the module documentation.
 pub const DOWNLOAD_USER_AGENT: &str =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
-     (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Meetily/0.7.0";
+    concat!("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ",
+     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Meetily/", env!("CARGO_PKG_VERSION"));
 
 const HF_MIRROR: &str = "https://hf-mirror.com";
 const HF_ORIGIN: &str = "https://huggingface.co";

@@ -22,7 +22,10 @@ pub struct TranscriptSegment {
     pub audio_end_time: f64,   // Seconds from recording start
     pub duration: f64,          // Segment duration in seconds
     pub display_time: String,   // Formatted time for display like "[02:15]"
-    pub confidence: f32,
+    pub confidence: Option<f32>,
+    pub recognition: Option<serde_json::Value>,
+    #[serde(default)]
+    pub manual: bool,
     pub sequence_id: u64,
 }
 
@@ -135,7 +138,7 @@ impl RecordingSaver {
             audio_end_time: 0.0,
             duration: 0.0,
             display_time: "[00:00]".to_string(),
-            confidence: 1.0,
+            confidence: None, recognition: None, manual: false,
             sequence_id: 0,
         };
         self.add_transcript_segment(segment);
@@ -525,7 +528,7 @@ mod live_edit_tests {
         let original = TranscriptSegment {
             id: "seg_1".into(), sequence_id: 1, text: "前半后半".into(),
             speaker: None, audio_start_time: 0., audio_end_time: 4., duration: 4.,
-            display_time: "00:00".into(), confidence: 1.,
+            display_time: "00:00".into(), confidence: Some(1.), recognition: None, manual: false,
         };
         saver.add_transcript_segment(original.clone());
         let edit = serde_json::from_value(serde_json::json!({
