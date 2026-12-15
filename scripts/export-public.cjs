@@ -6,7 +6,20 @@ const { createHash } = require('node:crypto');
 const root = fs.realpathSync(path.resolve(__dirname, '..'));
 const version = require('../frontend/package.json').version;
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Unexpected version');
+const reviewedMedia = {
+  'docs/screenshots/ai-summary.png': '874591b69d12a9e0d21983ebc3d6b5350b2377f42af8c68c799bd39e30dcc39e',
+  'docs/screenshots/home.png': '1530d3d136a59a7ba322f77c07c484b3c702f34d9c3d7310b6bb2578bea42f73',
+  'docs/screenshots/live-transcription.png': '7cedb507a5654b355e602c9d2c67429ec017d32eb5ba35740f112ca61aaa7532',
+  'docs/screenshots/mascot.png': '9e62744ab22b18d8731fd083552b939198f9617377c311bb78240d8d63e90cf8',
+  'docs/screenshots/meeting-chat.png': 'b2aadaa98f254e541e3f270d6c482b25312df2c05fb65f485c5e97ed9ca555c5',
+  'docs/screenshots/model-settings.png': '78380e3e8bfcdd12f3e43951d0afb3ee535ded60f537315104f310283adf23f0',
+  'docs/screenshots/speaker-recognition.png': 'c6e0f26874e0f1a99394e50daf5e038f9fe0217a011c9d2daa26b053149410fe',
+  'docs/screenshots/templates.png': 'db77935305d1e156ec9a42b90013cdd64a73fa698c8f79690d3fc135f87a7f4f',
+  'docs/screenshots/transcript-playback.png': '2fabce2a9689f666673306b1fce2ada89e12851ae411f21dc8421dbb66718905',
+  'docs/demo/overview.gif': '3fb7f1c88297113aa5784c956d4611e5127dd322346c41f834a5eb22cc9c128f',
+};
 const required = new Set([
+  ...Object.keys(reviewedMedia), 'CONTRIBUTING.md', 'docs/FAQ.md', 'docs/ROADMAP.md',
   '.gitattributes', '.gitignore', 'Cargo.toml', 'Cargo.lock', 'LICENSE.md',
   'README.md', 'README.en.md', 'PRIVACY_POLICY.md', '版本更新记录.md',
   'docs/中文使用指南.md', 'docs/bailian-meeting-asr.md', 'docs/BUILDING.md',
@@ -48,7 +61,11 @@ function inspect(file) {
     throw new Error(`Unsafe input: ${file}`);
   }
   const bytes = fs.readFileSync(full);
-  if (file === fixture) {
+  if (Object.hasOwn(reviewedMedia, file)) {
+    if (createHash('sha256').update(bytes).digest('hex') !== reviewedMedia[file]) {
+      throw new Error(`Review demo media for privacy and update its SHA-256: ${file}`);
+    }
+  } else if (file === fixture) {
     if (createHash('sha256').update(bytes).digest('hex') !== 'ca0d4d2c4dbaf5933e4e2edd73f3ac0e5c9a5823b7bb34a090415039035102a2') {
       throw new Error('Unexpected audio fixture');
     }

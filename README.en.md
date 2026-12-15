@@ -1,27 +1,157 @@
-<p align="center"><img src="docs/brand/welcome.png" width="124" alt="Xiaobaoji, the Shengjian companion"></p>
+<p align="center"><img src="docs/brand/icon.png" width="80" alt="Shengjian logo"></p>
+<h1 align="center">Shengjian · 生煎包</h1>
+<p align="center">
+  <strong>Focus on the meeting. Leave with a plan.</strong><br>
+  An open-source Windows app for meetings in Chinese. Record calls, replay quotes and ask about decisions.<br>
+  Choose local or cloud models separately for transcripts and minutes.
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-x64-145442" alt="Windows x64">
+  <a href="https://github.com/wang329856/shengjianbao/releases/latest"><img src="https://img.shields.io/github/v/release/wang329856/shengjianbao?label=release&amp;color=177058" alt="Latest release"></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases"><img src="https://img.shields.io/github/downloads/wang329856/shengjianbao/total?color=b85c1a" alt="Total release asset downloads"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-145442" alt="MIT license"></a>
+  <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.11.4/Shengjian_0.11.4_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
+  · <a href="#your-first-meeting">Quick start</a> · <a href="docs/中文使用指南.md">Guide (中文)</a> · <a href="README.md">简体中文</a><br>
+  <sub>v0.11.4 · About 263 MiB · Unsigned · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.11.4">Release notes and checksums</a></sub>
+</p>
 
-# Shengjian · 生煎包
+![A weekend market team records a conversation, corrects a sentence, checks a deadline and asks the assistant a question](docs/demo/overview.gif)
 
-**A Windows x64 meeting assistant for conversations in Chinese.** Record both sides of an online meeting, jump back to a sentence, correct speaker labels and turn decisions into a checklist.
+<p align="center"><sub>20-second edited capture of the v0.11.4 frontend. Fictional conversation, simulated transcripts and AI responses, silent playback. Timing and accuracy are illustrative.</sub></p>
 
-[中文首页](README.md) · [Build guide](docs/BUILDING.md) · [Privacy](PRIVACY_POLICY.md) · [MIT license](LICENSE.md)
+## Was the menu due at ten or eleven?
 
-[Download v0.11.4 for Windows x64](https://github.com/wang329856/shengjian/releases/tag/v0.11.4). API keys saved by the desktop application are protected by the current Windows account using DPAPI. Open `docs/index.html` locally for an interactive example in Chinese with fictional speakers.
+Xiaomai offers to send the menu at ten on Friday. At **00:24**, A-Qing suggests moving it to eleven. Search for “十点” to find the first proposal, click the timestamp to check the change, then ask Xiaobaoji who will print the menus.
 
-## Choose where processing happens
+> **Friday’s action list** · Xiaomai sends the final menu by **11 a.m.** with the vegetarian option clearly marked. A-Qing prints it that afternoon and brings two signs.
 
-| Task | On this computer | Optional network services |
-| --- | --- | --- |
-| Transcription | Qwen3-ASR or Whisper | Live audio streaming, audio chunks or a full recording for file transcription |
-| Speaker labels | Bundled CAM++ | No cloud service required for this model |
-| Minutes and questions | Built-in model or a verified local inference server | Your provider may receive transcripts, instructions, context and questions |
+### During the meeting
 
-Configure transcription and summaries separately. An agent installed locally may still send data to remote services. Check automatic summaries before recording sensitive meetings. Obtain consent before recording and confirm speaker names, deadlines and decisions before sharing.
+| 01 · Record both sides | 02 · Follow the conversation |
+| :--- | :--- |
+| [![Recording dock with both audio sources selected](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Two speakers in a live transcript](docs/screenshots/live-transcription.png)](docs/screenshots/live-transcription.png) |
+| Choose 同时采集 for microphone and system audio on a call. For an in-person meeting, start with the microphone. Switch sources while recording. | The lightweight CPU model adds segments after pauses. Models with live previews may revise the words as a sentence finishes. |
 
-## Development
+### Check the details
 
-Use `pnpm@10.28.2` in `frontend`. Run `pnpm install --frozen-lockfile`, `pnpm typecheck` and `bun test`. Desktop packaging requires Rust, the Windows native toolchain and separate runtime binaries. See the [Windows build notes](docs/BUILDING.md).
+| 03 · Correct speaker labels | 04 · Search, listen and edit |
+| :--- | :--- |
+| [![Speaker names and segment counts](docs/screenshots/speaker-recognition.png)](docs/screenshots/speaker-recognition.png) | [![The revised deadline highlighted during playback](docs/screenshots/transcript-playback.png)](docs/screenshots/transcript-playback.png) |
+| Bundled CAM++ groups voices locally. Rename a speaker for this meeting or reassign a single segment. | Click a timestamp and follow the highlight at your preferred speed. Correct, split or merge transcript segments. |
 
-When reporting problems, use fictional data. Review the diagnostic summary before posting. Keep recordings, raw logs, settings, screenshots with real names and databases private.
+### After the meeting
 
-Based on [Meetily](https://github.com/Zackriya-Solutions/meetily) by Zackriya Solutions. Model and dependency licenses apply separately, including the [CAM++ license](frontend/src-tauri/assets/campplus.LICENSE).
+| 05 · Review decisions | 06 · Choose a template |
+| :--- | :--- |
+| [![Transcript and editable action list side by side](docs/screenshots/ai-summary.png)](docs/screenshots/ai-summary.png) | [![Templates for projects, research groups and stand-ups](docs/screenshots/templates.png)](docs/screenshots/templates.png) |
+| Check decisions, owners and deadlines against the transcript. Edit the minutes before sharing, especially if plans changed. | Track evidence and next experiments in a lab meeting, or risks and owners in a project review. Import Markdown outlines and share templates as JSON. |
+
+### Meet Xiaobaoji
+
+| 07 · Ask about the meeting | 08 · Desktop companion |
+| :--- | :--- |
+| [![Xiaobaoji answers a question about the final deadline](docs/screenshots/meeting-chat.png)](docs/screenshots/meeting-chat.png) | [![The companion’s radial menu](docs/screenshots/mascot.png)](docs/screenshots/mascot.png) |
+| Open a meeting and ask who agreed to print the menus. Answers use your configured summary model or agent. | Click 小包记 to start a recording, open chat or search your notes. The companion also shows recording status. |
+
+**Already have audio?** Choose 导入已有音频 on the home screen to make a lecture searchable or verify quotes from an interview. Use 优化转写 on a saved recording to try another model. Back up manual edits first.
+
+## Your first meeting
+
+1. **Install the app.** Download the `.exe` above or find it under [Releases](https://github.com/wang329856/shengjianbao/releases). The source archives are for developers. CAM++ is bundled. Speech and summary models require additional downloads and storage.
+2. **Choose speech recognition.** Open 设置 → 语音转写. Start with **Qwen3-ASR 0.6B CPU**, download it and select 测试. On a compatible NVIDIA computer, install the optional CUDA 12 components in settings and test the GPU model.
+3. **Choose a summary model.** Under 设置 → 智能纪要, download and test a built-in model or turn off automatic summaries. For cloud processing, configure [Bailian transcription](docs/bailian-meeting-asr.md) and the summary provider separately.
+4. **Try a 30-second recording.** For playback, enable 自动保存会议录音 under 录音与设备. Select your audio source, obtain consent and start recording. Stop, wait for the meeting to save and click a timestamp to check the sound.
+
+[![Local transcription settings with Qwen3-ASR 0.6B CPU selected](docs/screenshots/model-settings.png)](docs/screenshots/model-settings.png)
+
+<details>
+<summary><strong>How do I check the unsigned installer?</strong></summary>
+
+Windows may show an unknown publisher. Confirm that you downloaded the file from this project’s release. In PowerShell, from your download folder, run
+
+```powershell
+Get-FileHash .\Shengjian_0.11.4_x64-setup.exe -Algorithm SHA256
+```
+
+Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.11.4/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
+
+</details>
+
+## Which models fit my computer?
+
+### Speech recognition
+
+| Model | Setup and output | Key |
+| :--- | :--- | :--- |
+| Qwen3-ASR 0.6B CPU | Local, 8 GB RAM, segments | No |
+| Qwen3-ASR 1.7B CPU | Local, 16 GB RAM and 8+ cores, segments | No |
+| Qwen3-ASR 0.6B GPU | Local, NVIDIA with about 4 GB VRAM, optional live preview | No |
+| Qwen3-ASR 1.7B GPU | Local, NVIDIA with 6+ GB VRAM, optional live preview | No |
+| Whisper | Local, varies by size, multilingual segments | No |
+| Bailian live | Cloud, streams audio over a stable connection | Yes |
+| Bailian file | Cloud, uploads the entire recording | Yes |
+
+These are starting points from the v0.11.4 model picker. Available memory, drivers and other apps affect performance. Test a short clip before moving to a larger model.
+
+### Minutes and questions
+
+| Option | Where your text goes |
+| :--- | :--- |
+| Built-in model | Stays on your PC. Works offline without an API key. |
+| Ollama | Uses your existing model server. Check the endpoint and model. |
+| LM Studio / Jan | Uses your desktop model setup. Check where the model runs. |
+| Cloud API | Goes to your chosen provider. Use an authorized account and key. |
+| Custom API | Goes to the server you specify, such as an internal gateway. |
+| CLI agent | Depends on the tool’s permissions and upstream providers. |
+
+## Privacy and data
+
+**Local transcription can coexist with cloud summaries.** For sensitive meetings, download models beforehand, choose local speech recognition and built-in summaries, and check automatic summaries, Q&A and agent settings.
+
+| Data | Local and network use |
+| :--- | :--- |
+| Audio | Local retention depends on recording settings. Cloud transcription may send a stream, chunks or an entire file. |
+| Text | Built-in models process text locally. A remote service may receive transcripts, context, templates and questions. |
+| Voice features | CAM++ groups voices on your PC even when a cloud service receives audio for transcription. |
+| API keys | Built-in models need none. The desktop app stores service keys using Windows DPAPI for the current user and uses them to authenticate requests. |
+
+DPAPI protection excludes recordings, transcripts, minutes and old backups. Other processes under the same Windows account may decrypt keys. An agent installed locally may contact cloud services. [Data handling details](PRIVACY_POLICY.md)
+
+## Frequently asked questions
+
+<details>
+<summary>Can I use this offline for free without a GPU or API key?</summary>
+
+Yes. Download a CPU speech model and built-in summary model first. Downloads need a connection, and third-party services may charge fees.
+
+</details>
+
+<details>
+<summary>Why do I only hear myself?</summary>
+
+Select 同时采集 and check that the system audio device matches your call’s playback device. A microphone alone usually misses the other side when you wear headphones.
+
+</details>
+
+<details>
+<summary>Why is the transcript ready but the summary missing?</summary>
+
+Test the summary model separately. Check whether automatic generation is enabled, or generate the minutes manually from the meeting.
+
+</details>
+
+[All 14 questions](docs/FAQ.md#english) · [Roadmap](docs/ROADMAP.md#english) · [Changelog (中文)](版本更新记录.md)
+
+## Contribute
+
+Shengjian, formerly 声笺, builds on [Meetily](https://github.com/Zackriya-Solutions/meetily). **v0.11.4** adds Windows API key encryption, migrates active legacy settings and reduces sensitive diagnostic output.
+
+- [Report a bug](https://github.com/wang329856/shengjianbao/issues/new?template=bug_report.md) · [Suggest a feature](https://github.com/wang329856/shengjianbao/issues/new) · [Browse issues](https://github.com/wang329856/shengjianbao/issues). Use fictional examples. Keep recordings, credentials, raw logs and user paths private.
+- [Contributing](CONTRIBUTING.md#english) · [Windows build guide](docs/BUILDING.md). The frontend uses Next.js and TypeScript. The desktop application uses Tauri and Rust.
+
+Released under the [MIT license](LICENSE.md), retaining the copyright notice for Zackriya Solutions. Thanks to [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [llama.cpp](https://github.com/ggml-org/llama.cpp), [3D-Speaker](https://github.com/modelscope/3D-Speaker) and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Third-party components and models have separate licenses, including [CAM++](frontend/src-tauri/assets/campplus.LICENSE).
+
+<p align="center"><img src="docs/brand/welcome.png" width="88" alt="Xiaobaoji waving"><br>If Xiaobaoji helped you catch a detail you nearly missed, consider starring the project.</p>
