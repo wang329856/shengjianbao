@@ -1,5 +1,5 @@
 import {expect,test} from 'bun:test';
-import {localCandidates,aiCandidates,brief,historyPrompt,type Memory} from '../../src/lib/topic-memory';
+import {memorySections,aiCandidates,brief,historyPrompt,confirmedWords,parseModelNotes,type Memory} from '../../src/lib/topic-memory';
 import {detectDate,dateOnly,notePayload,readMinutes} from '../../src/lib/minutes-import';
 
 test('日期取自文件名或正文，保留会议当地日期，不制造转写',async()=>{
@@ -22,11 +22,35 @@ test('笔记导入与模板不同，接受长正文并拒绝超限文本',async(
   await expect(readMinutes(new File(['甲'.repeat(100001)],'超长.txt'),'')).rejects.toThrow();
 });
 
-test('本机候选去重，未决提议不作为决议，过滤手机号码',()=>{
-  const syntheticPhone = '138' + '0'.repeat(8);
-  const rows=localCandidates('会议决定发布。\n会议决定发布。\n建议延期，尚未决定。\n顾言负责联调。\n王晓负责联系' + syntheticPhone + '。',[]);
-  expect(rows.map(row=>row.kind)).toEqual(['decision','question','task']);
-  expect(localCandidates('会议决定发布。',rows)).toHaveLength(0);
+const syntheticPhone = '138' + '0'.repeat(8);
+
+test('无模型结果时不从纪要生成候选，重复、联系方式及无依据的负责人和期限不采纳',()=>{
+  const text=`会议决定发布。顾言负责联调。联系电话：${syntheticPhone}。`;
+  expect(aiCandidates('[]',text,[])).toEqual([]);
+  const task={kind:'task',body:'顾言负责联调',quote:'顾言负责联调。',owner:'李明',deadline:'周六'};
+  const reply=JSON.stringify([task,task,{kind:'term',body:syntheticPhone,quote:`联系电话：${syntheticPhone}。`}]);
+  expect(aiCandidates(reply,text,[])).toEqual([{kind:'task',body:'顾言负责联调',quote:'顾言负责联调。'}]);
+  expect(aiCandidates(reply,text,[task as {kind:'task';body:string}])).toEqual([]);
+});
+
+test('长纪要分段不截尾，按段核对模型摘录',()=>{
+  const text='第一项。'.repeat(24500)+'\n最后一项明确下周启动。';
+  const parts=memorySections(text);
+  expect(parts.join('')).toBe(text);
+  expect(parts.every(part=>part.length<=6000)).toBe(true);
+  const reply=JSON.stringify([{kind:'decision',body:'下周启动',quote:'最后一项明确下周启动。'}]);
+  expect(aiCandidates(reply,parts[0],[])).toHaveLength(0);
+  expect(aiCandidates(reply,parts.at(-1)!,[])).toHaveLength(1);
+});
+
+test('一次模型输出分开校验记忆和热词；词库去重，缺失记忆仍能保留热词',()=>{
+  const source='顾言负责星河平台联调，周四前完成。技术栈为 Qwen 和 TypeScript。';
+  const reply=JSON.stringify({memories:[{kind:'task',body:'联调',quote:'顾言负责星河平台联调，周四前完成。',owner:'顾言',deadline:'周四前'}],hotwords:['顾言','星河平台','顾言','Qwen','李明','TypeScript',syntheticPhone]});
+  const parsed=parseModelNotes(reply);
+  expect(confirmedWords(parsed.hotwords,source,['qwen'])).toEqual(['顾言','星河平台','TypeScript']);
+  expect(aiCandidates(reply,source,[])[0]).toMatchObject({owner:'顾言',deadlineText:'周四前'});
+  expect(parseModelNotes('{"hotwords":["星河平台"]}')).toEqual({memories:[],hotwords:['星河平台']});
+  expect(()=>parseModelNotes('{}')).toThrow();
 });
 
 test('模型需提供原文可定位的证据，不能把提议提升为决定',()=>{

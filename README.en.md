@@ -13,12 +13,12 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/Shengjian_0.16.1_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.2/Shengjian_0.16.2_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
   · <a href="#your-first-meeting">Quick start</a> · <a href="docs/中文使用指南.md">Guide (中文)</a> · <a href="README.md">简体中文</a><br>
-  <sub>v0.16.1 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1">Release notes and checksums</a></sub>
+  <sub>v0.16.2 · About 264 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.2">Release notes and checksums</a></sub>
 </p>
 
-> **v0.16.1 · Edit imported minutes and add template examples in stages.** Reopen existing notes without importing them again. Add up to three examples without losing edits or the template draft. [Release notes](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1)
+> **v0.16.2 · Word imports and task follow-up.** Keep tables and supported embedded images in DOCX notes, extract memories and glossary terms with minutes, and edit owners and deadlines in the project overview. [Release notes](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.2)
 
 ![A weekend market team records a conversation, corrects a sentence, checks a deadline and asks the assistant a question](docs/demo/overview.gif)
 
@@ -34,8 +34,8 @@ Xiaomai offers to send the menu at ten on Friday. At **00:24**, A-Qing suggests 
 
 Did A-Qing print the menus? Open the market topic before the next meeting to check the owner, deadline and original notes.
 
-1. **Bring in past minutes.** In 笔记库, import DOCX, searchable PDF, Markdown or TXT, or paste text. No recording needed.
-2. **Check the source.** Review up to 20 notes in one topic. Confirm decisions, owners and deadlines before saving them to topic memory.
+1. **Bring in past minutes.** In 笔记库, import DOCX, searchable PDF, Markdown or TXT, or paste text. To recover images or formatting omitted by earlier imports, import the original DOCX again.
+2. **Check the source.** When generating minutes, memory and glossary suggestions are enabled by default. Turn either off independently. You can also select up to 20 notes for extraction. Verify decisions, owners and deadlines before saving.
 3. **Follow up.** Use 任务决策 to find due tasks across topics, reassign them or change a deadline. Start the next meeting from the topic to review the briefing.
 
 | Topic overview and timeline | Tasks and decisions |
@@ -110,10 +110,10 @@ Install manually from v0.11.4 or earlier. Then use 关于生煎包 → 检查更
 The update signature is not a Windows Authenticode signature. Windows may show an unknown publisher. For manual installation download the `.exe`; you do not need to open the `.sig`. In PowerShell, from your download folder, run:
 
 ```powershell
-Get-FileHash .\Shengjian_0.16.1_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.16.2_x64-setup.exe -Algorithm SHA256
 ```
 
-Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
+Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.2/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
 
 </details>
 
@@ -152,7 +152,7 @@ These are starting points from the model picker. Available memory, drivers and o
 | :--- | :--- |
 | Audio | Local retention depends on recording settings. Cloud transcription may send a stream, chunks or an entire file. |
 | Text | Built-in models process text locally. A remote service may receive transcripts, context, templates and questions. |
-| Topic memory | Local rules suggest entries. Remote AI extraction and briefings require confirmation each time. New minutes exclude prior memories unless you select up to six for that run. JSON exports are unencrypted, not full backups. |
+| Topic memory | The same request can produce minutes and suggestions. Confirm entries before adding them to a topic or glossary. On-demand extraction sends text only and may split long notes across requests. Select up to six prior memories per run. JSON exports are unencrypted. |
 | Samples | Files are parsed locally. Extraction and trials use the selected model. Editing extracted text does not redact a retained PDF. |
 | Live review | With permission, a remote model may receive finalized segments, speakers, previous notes and glossary entries, without audio. |
 | Voice features | CAM++ groups voices on your PC even when a cloud service receives audio for transcription. |

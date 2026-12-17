@@ -3,6 +3,16 @@ import {day,deadline} from './topic-insights';
 import type {Memory} from './topic-memory';
 
 export type ActionRow=Memory & {topic:string;name:string};
+export function taskGroups(rows:ActionRow[],today=day()) {
+  const groups=['已逾期','今天到期','即将到期','稍后','未设期限'].map(name=>({name,items:[] as ActionRow[]}));
+  for(const row of rows){
+    if(row.kind!=='task'||row.archived)continue;
+    const state=deadline(row.due,today);
+    const group=state==='已逾期'?0:state==='今天到期'?1:state==='即将到期'?2:state==='未到期'?3:4;
+    groups[group].items.push(row);
+  }
+  return groups.filter(group=>group.items.length);
+}
 export async function readBoard(topics:{id:string;name:string}[]) {
   const rows:ActionRow[]=[];
   for(const topic of topics){

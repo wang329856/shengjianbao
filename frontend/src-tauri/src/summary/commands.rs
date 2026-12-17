@@ -91,6 +91,9 @@ pub struct Minutes {
     date: DateTime<Utc>,
     markdown: String,
     topic: Option<String>,
+    blocks: Option<Vec<serde_json::Value>>,
+    #[serde(default)]
+    images: Vec<super::note_images::NoteImage>,
 }
 
 #[tauri::command]
@@ -106,7 +109,11 @@ async fn store_minutes(pool: &sqlx::SqlitePool, notes: Vec<Minutes>) -> anyhow::
         let title = note.title.trim();
         anyhow::ensure!((1..=160).contains(&title.chars().count()), "请填写 1 至 160 字标题");
         anyhow::ensure!(note.markdown.chars().count() <= 100000 && !note.markdown.contains('\0'), "纪要过长或包含无效字符");
-        let data = serde_json::json!({"markdown":note.markdown});
+        let mut data = serde_json::json!({"markdown":note.markdown});
+        if let Some(blocks) = note.blocks {
+            anyhow::ensure!(!blocks.is_empty() && blocks.len() <= 10000, "笔记内容块数量无效");
+            data["summary_json"] = serde_json::Value::Array(blocks);
+        }
         anyhow::ensure!(summary_is_renderable(&data), "正文为空或含有模型思考标记，请检查：{}", title);
         let id = format!("minutes-{}", uuid::Uuid::new_v4());
         let now = Utc::now();
@@ -114,6 +121,7 @@ async fn store_minutes(pool: &sqlx::SqlitePool, notes: Vec<Minutes>) -> anyhow::
             .bind(&id).bind(title).bind(note.date).bind(now).execute(&mut *transaction).await?;
         sqlx::query("INSERT INTO summary_processes(meeting_id,status,created_at,updated_at,result) VALUES(?,'completed',?,?,?)")
             .bind(&id).bind(now).bind(now).bind(data.to_string()).execute(&mut *transaction).await?;
+        super::note_images::store(&mut transaction, &id, note.images).await?;
         if let Some(topic) = note.topic {
             sqlx::query("INSERT INTO meeting_topics(meeting,topic) VALUES(?,?)")
                 .bind(&id).bind(topic).execute(&mut *transaction).await?;
@@ -130,16 +138,29 @@ async fn import_minutes_without_transcripts() {
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     sqlx::migrate!("./migrations").run(&pool).await.unwrap();
     sqlx::query("INSERT INTO notebook_topics(id,name) VALUES('project','项目')").execute(&pool).await.unwrap();
-    let note = |topic:&str| Minutes {title:"旧纪要".into(),date:Utc::now(),markdown:format!("{}经研究决定试运行{}", "记录".repeat(60), "议题".repeat(50)),topic:Some(topic.into())};
+    let note = |topic:&str| Minutes {
+        title: "旧纪要".into(), date: Utc::now(), topic: Some(topic.into()),
+        markdown: format!("{}经研究决定试运行{}", "记录".repeat(60), "议题".repeat(50)),
+        blocks: Some(vec![serde_json::json!({"type":"heading","props":{"textAlignment":"center"},"content":"会议标题"})]),
+        images: serde_json::from_value(serde_json::json!([{"name":"image-1.png","data":"iVBORw0KGgo="}])).unwrap(),
+    };
     assert!(store_minutes(&pool,vec![note("project"),note("missing")]).await.is_err());
     assert!(MeetingsRepository::get_meetings(&pool).await.unwrap().is_empty());
+    assert_eq!(sqlx::query_scalar::<_, i64>("SELECT count(*) FROM note_images").fetch_one(&pool).await.unwrap(), 0);
+    let mut invalid = note("project");
+    invalid.images = serde_json::from_value(serde_json::json!([{"name":"../image-1.png","data":"iVBORw0KGgo="}])).unwrap();
+    assert!(store_minutes(&pool, vec![invalid]).await.is_err());
     let ids = store_minutes(&pool,vec![note("project")]).await.unwrap();
     let id = &ids[0];
     let meeting = MeetingsRepository::get_meeting(&pool,id).await.unwrap().unwrap();
     assert!(meeting.transcripts.is_empty());
     let imported = load_meeting_summary(&pool, id.clone()).await.unwrap();
     assert_eq!(imported.status, "completed");
-    assert_eq!(imported.data.unwrap()["markdown"], note("project").markdown);
+    let data = imported.data.unwrap();
+    assert_eq!(data["markdown"], note("project").markdown);
+    assert_eq!(data["summary_json"][0]["props"]["textAlignment"], "center");
+    assert_eq!(super::note_images::load(&pool,id,"image-1.png").await.unwrap(), "data:image/png;base64,iVBORw0KGgo=");
+    assert!(super::note_images::load(&pool,"other","image-1.png").await.is_err());
     assert_eq!(sqlx::query_scalar::<_, String>("SELECT topic FROM meeting_topics WHERE meeting=?").bind(id).fetch_one(&pool).await.unwrap(),"project");
     assert_eq!(TranscriptsRepository::search_transcripts(&pool,"试运行").await.unwrap().len(),1);
     let updated = serde_json::json!({"markdown":"新标题内容"});
@@ -150,6 +171,7 @@ async fn import_minutes_without_transcripts() {
     assert!(TranscriptsRepository::search_transcripts(&pool,"试运行").await.unwrap().is_empty());
     assert_eq!(TranscriptsRepository::search_transcripts(&pool,"新标题").await.unwrap().len(),1);
     assert!(MeetingsRepository::delete_meeting(&pool,id).await.unwrap());
+    assert!(super::note_images::load(&pool,id,"image-1.png").await.is_err());
     assert_eq!(load_meeting_summary(&pool, id.clone()).await.unwrap().status, "idle");
     assert!(TranscriptsRepository::search_transcripts(&pool,"新标题").await.unwrap().is_empty());
 }
@@ -551,6 +573,7 @@ pub async fn api_process_transcript<R: Runtime>(
     reference_approved: Option<bool>,
     summary_language: Option<String>,
     detail_level: Option<String>,
+    extraction: Option<super::processor::SummaryExtraction>,
     _auth_token: Option<String>,
 ) -> Result<ProcessTranscriptResponse, String> {
     use uuid::Uuid;
@@ -629,6 +652,7 @@ pub async fn api_process_transcript<R: Runtime>(
             template,
             summary_language,
             detail,
+            extraction.unwrap_or_default(),
         )
         .await;
     });

@@ -3,6 +3,8 @@ import { saveSummarySettings } from '@/lib/summary-settings-api';
 import { useSummaryDetail } from '@/hooks/meeting-details/useSummaryDetail';
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import {ArrowLeft} from 'lucide-react';
+import {useRouter} from 'next/navigation';
 import { MeetingSummary, SummaryProcessResponse } from '@/types';
 import { useSidebar } from '@/components/Sidebar/SidebarProvider';
 import { invoke } from '@tauri-apps/api/core';
@@ -14,7 +16,7 @@ import { ModelConfig } from '@/components/ModelSettingsModal';
 
 // Custom hooks
 import { useMeetingData } from '@/hooks/meeting-details/useMeetingData';
-import { useSummaryGeneration } from '@/hooks/meeting-details/useSummaryGeneration';
+import { defaultExtraction,useSummaryGeneration } from '@/hooks/meeting-details/useSummaryGeneration';
 import { useTemplates } from '@/hooks/meeting-details/useTemplates';
 import { useCopyOperations } from '@/hooks/meeting-details/useCopyOperations';
 import { useMeetingOperations } from '@/hooks/meeting-details/useMeetingOperations';
@@ -71,7 +73,9 @@ export default function PageContent({
   const autoGenerationStartedMeetingIdRef = useRef<string | null>(null);
 
   // Sidebar context
-  const { serverAddress } = useSidebar();
+  const { serverAddress,setCurrentMeeting } = useSidebar();
+  const router=useRouter();
+  const [leaving,setLeaving]=useState(false);
 
   // Get model config from ConfigContext
   const { modelConfig, setModelConfig, isModelConfigLoading } = useConfig();
@@ -79,6 +83,24 @@ export default function PageContent({
   // Custom hooks
   const meetingData = useMeetingData({ meeting, summaryData, onMeetingUpdated });
   const templates = useTemplates(meeting.id);
+  async function backToLibrary(){
+    if(leaving||meetingData.isSaving)return;
+    setLeaving(true);
+    try {
+      const editor=meetingData.blockNoteSummaryRef.current;
+      if(editor?.isDirty)await editor.saveSummary();
+      const inProgress='textarea[data-transcript-editing="true"]';
+      for(let attempt=0;attempt<60&&document.querySelector(inProgress+'[aria-busy="true"]');attempt++){
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }
+      if(document.querySelector(inProgress))throw Error('请先保存转写修改或按 Esc 取消。');
+      setCurrentMeeting(null);
+      router.push('/library?return=1',{scroll:false});
+    }catch(reason){
+      toast.error('未能保存，已留在当前笔记',{description:String(reason)});
+      setLeaving(false);
+    }
+  }
 
   // Callback to register the modal open function
   const handleRegisterModalOpen = (openFn: () => void) => {
@@ -114,7 +136,9 @@ export default function PageContent({
   };
 
   const { detailLevel, setDetailLevel, detailReady } = useSummaryDetail(meeting.id);
+  const [extraction,setExtraction]=useState(defaultExtraction);
   const summaryGeneration = useSummaryGeneration({
+    extraction,
     detailLevel,
     initialSummary,
     meeting,
@@ -197,6 +221,11 @@ export default function PageContent({
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className="flex h-full min-w-0 flex-col overflow-hidden"
     >
+      <div className="flex shrink-0 items-center gap-2 border-b bg-background/70 px-3 py-1.5 text-xs">
+        <button aria-label="返回笔记库" className="focus-ring inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-secondary" disabled={leaving||meetingData.isSaving} onClick={()=>void backToLibrary()}><ArrowLeft size={16}/>笔记库</button>
+        <span aria-hidden className="text-muted-foreground">/</span><span className="truncate text-muted-foreground">{meetingData.meetingTitle}</span>
+        {meetingData.isSummaryDirty && <span className="ml-auto shrink-0 text-muted-foreground">{leaving?'正在保存…':'返回时自动保存'}</span>}
+      </div>
       <div className="flex flex-1 min-w-0 overflow-hidden">
         <MeetingDetailsSplitView
           minutesOnly={meeting.id.startsWith('minutes-')}
@@ -234,6 +263,8 @@ export default function PageContent({
           }
           summary={({ toggleCollapse }) => (
             <SummaryPanel
+              extraction={extraction}
+              onExtractionChange={setExtraction}
               detailLevel={detailLevel}
               onDetailLevelChange={setDetailLevel}
               meeting={meeting}

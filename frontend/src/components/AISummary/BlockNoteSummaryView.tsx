@@ -28,6 +28,7 @@ interface BlockNoteSummaryViewProps {
     created_at: string;
   };
   onDirtyChange?: (isDirty: boolean) => void;
+  reading?: boolean;
 }
 
 export interface BlockNoteSummaryViewRef {
@@ -75,6 +76,7 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
   error = null,
   onRegenerateSummary,
   meeting,
+  reading=false,
   onDirtyChange
 }, ref) => {
   const { isDark } = useTheme();
@@ -83,6 +85,8 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
   const [currentBlocks, setCurrentBlocks] = useState<Block[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const isContentLoaded = useRef(false);
+  const edits=useRef(0);
+  const saving=useRef<Promise<void>|null>(null);
 
   // Create BlockNote editor for markdown parsing
   const editor = useCreateBlockNote({
@@ -90,44 +94,22 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
     initialContent: undefined
   });
 
-  // Parse markdown to blocks when format is markdown
-  useEffect(() => {
-    if (format === 'markdown' && data?.markdown && editor) {
-      const loadMarkdown = async () => {
-        try {
-          console.log('📝 Parsing markdown to BlockNote blocks...');
-          const blocks = await editor.tryParseMarkdownToBlocks(data.markdown);
-          editor.replaceBlocks(editor.document, blocks);
-          console.log('✅ Markdown parsed successfully');
-
-          // Delay to ensure editor has finished rendering before allowing onChange
-          setTimeout(() => {
-            isContentLoaded.current = true;
-          }, 100);
-        } catch (err) {
-          console.error('❌ Failed to parse markdown:', err);
-        }
-      };
-      loadMarkdown();
-    }
-  }, [format, data?.markdown, editor]);
-
-  // Set content loaded flag for blocknote format
-  useEffect(() => {
-    if (format === 'blocknote' && data?.summary_json) {
-      // Delay to ensure editor has finished rendering
-      setTimeout(() => {
-        isContentLoaded.current = true;
-      }, 100);
-    }
-  }, [format, data?.summary_json]);
+  useEffect(()=>{
+    if(format!=='markdown'||!data?.markdown)return;
+    let active=true;
+    isContentLoaded.current=false;
+    void editor.tryParseMarkdownToBlocks(data.markdown).then(blocks=>{
+      if(!active)return;
+      editor.replaceBlocks(editor.document,blocks);
+      isContentLoaded.current=true;
+    }).catch(error=>console.error('Failed to parse markdown',error));
+    return ()=>{active=false;};
+  },[format,data?.markdown,editor]);
 
   const handleEditorChange = useCallback((blocks: Block[]) => {
-    // Only set dirty flag if content has finished loading
-    if (isContentLoaded.current) {
-      setCurrentBlocks(blocks);
-      setIsDirty(true);
-    }
+    edits.current++;
+    setCurrentBlocks(blocks);
+    setIsDirty(true);
   }, []);
 
   // Notify parent of dirty state changes
@@ -138,35 +120,20 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
   }, [isDirty, onDirtyChange]);
 
   const handleSave = useCallback(async () => {
-    if (!onSave || !isDirty) return;
-
+    if(saving.current)return saving.current;
+    if(!onSave||!isDirty)return;
+    const revision=edits.current;
+    const persist=async()=>{
+      const result=await blocksToMarkdownSafely(editor,currentBlocks,{source:'BlockNoteSummaryView.handleSave'});
+      if(!result.ok && meeting?.id.startsWith('minutes-'))throw Error('纪要转换失败，原笔记已保留。');
+      await onSave({summary_json:currentBlocks as unknown as BlockNoteBlock[],markdown:result.markdown});
+      if(revision===edits.current)setIsDirty(false);
+      else throw Error('保存时正文有新修改，请再次保存。');
+    };
+    saving.current=persist();
     setIsSaving(true);
-    try {
-      console.log('💾 Saving BlockNote content...');
-
-      // Generate markdown from current blocks; preserve BlockNote JSON even if markdown conversion fails.
-      const markdownResult = await blocksToMarkdownSafely(editor, currentBlocks, {
-        source: 'BlockNoteSummaryView.handleSave',
-      });
-
-      const saveData: { markdown?: string; summary_json?: BlockNoteBlock[] } = {
-        summary_json: currentBlocks as unknown as BlockNoteBlock[]
-      };
-
-      if (markdownResult.markdown !== undefined) {
-        saveData.markdown = markdownResult.markdown;
-      }
-
-      await onSave(saveData);
-      setIsDirty(false);
-      console.log('✅ Save successful');
-    } catch (error) {
-      console.error('❌ Save failed:', error);
-      throw error;
-    } finally {
-      setIsSaving(false);
-    }
-  }, [onSave, isDirty, currentBlocks, editor]);
+    try{await saving.current;}finally{saving.current=null;setIsSaving(false);}
+  },[onSave,isDirty,currentBlocks,editor,meeting?.id]);
 
   // Expose methods to parent via ref
   useImperativeHandle(ref, () => ({
@@ -243,11 +210,12 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
         <div className="w-full">
           <Editor
             initialContent={data.summary_json}
+            meetingId={meeting?.id}
             onChange={(blocks) => {
               console.log('📝 Editor blocks changed:', blocks.length);
               handleEditorChange(blocks);
             }}
-            editable={true}
+            editable={!reading}
           />
         </div>
       </div>
@@ -262,7 +230,7 @@ export const BlockNoteSummaryView = forwardRef<BlockNoteSummaryViewRef, BlockNot
         <div className="w-full">
           <BlockNoteView
             editor={editor}
-            editable={true}
+            editable={!reading}
             onChange={() => {
               if (isContentLoaded.current) {
                 handleEditorChange(editor.document);

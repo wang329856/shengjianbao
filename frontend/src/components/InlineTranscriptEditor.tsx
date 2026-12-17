@@ -87,7 +87,7 @@ export function InlineTranscriptEditor({ id, text, disabled, onSave, onEditingCh
   };
   return <div className="min-w-0">
     {highlight && !active && <button type="button" disabled={disabled} className="w-full whitespace-pre-wrap break-words text-left text-base leading-relaxed text-foreground" onClick={() => { begin(); requestAnimationFrame(() => textarea.current?.focus({ preventScroll: true })); }}>{highlight}</button>}
-    <textarea ref={textarea} aria-label="直接编辑转写" aria-busy={busy} readOnly={disabled || busy}
+    <textarea ref={textarea} aria-label="直接编辑转写" aria-busy={busy} data-transcript-editing={active} readOnly={disabled || busy}
       hidden={!!highlight && !active}
       rows={1} value={displayTranscriptText(active ? draft : text)}
       className={`${highlight && !active ? 'hidden' : 'block'} w-full resize-none overflow-hidden rounded-xl border p-1.5 text-base leading-relaxed text-foreground whitespace-pre-wrap break-words bg-transparent transition-colors ${active ? 'border-primary/60 bg-card/85 focus:outline-none focus:ring-2 focus:ring-ring/50' : 'border-transparent hover:border-border/80'}`}

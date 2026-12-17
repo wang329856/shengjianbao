@@ -1,7 +1,7 @@
 export const kinds={background:'背景',decision:'决议',task:'待办',question:'待确认',term:'人名与术语'};
 export type Kind=keyof typeof kinds;
 export type Entry={kind:Kind;body:string;owner?:string|null;due?:string|null};
-export type Candidate=Entry & {quote:string};
+export type Candidate=Entry & {quote:string;deadlineText?:string};
 export type Memory=Entry & {id:number;revision:number;source:string|null;title:string|null;date:string|null;updated:string;pinned:boolean;archived:boolean};
 
 const uncertain=/未(?:能)?(?:决定|确定|通过|同意|批准|达成|形成|明确)|不(?:同意|批准|通过)|尚无|暂缓|待(?:定|确认|议|研究|讨论)|建议|拟议|提议|分歧|[?？]/;
@@ -20,57 +20,73 @@ export function candidates(items:Candidate[],existing:Entry[]) {
   }).slice(0,12);
 }
 
-export function localCandidates(markdown:string,existing:Entry[]) {
-  const items:Candidate[]=[];
-  let section:Kind|undefined;
-  let columns:string[]=[];
-  for (const raw of markdown.split('\n')) {
-    const line=raw.trim().replace(/\*\*/g,'');
-    if (/^#{1,6}\s/.test(line)) {
-      section=/待办|行动项|任务安排/.test(line)?'task':/背景|进展|里程碑/.test(line)?'background':/术语|人名/.test(line)?'term':/待确认|未决/.test(line)?'question':/决议|决策/.test(line)?'decision':undefined;
-      continue;
-    }
-    if(!line.startsWith('|')) columns=[];
-    if(line.startsWith('|') && /责任人|负责人|责任部门|截止时间|截止日期/.test(line)) {
-      columns=line.slice(1).split('|').map(cell=>cell.trim());
-      continue;
-    }
-    if(columns.length && !/^\|[\s:|-]+$/.test(line)){
-      const cells=line.slice(1).split('|').map(cell=>cell.trim());
-      const body=columns.map((key,index)=>key && cells[index]?key+'：'+cells[index]:'').filter(Boolean).join('，');
-      if(body)items.push({kind:uncertain.test(body)?'question':/已完成|已交付/.test(body)?'background':'task',body,quote:raw.trim()});
-      continue;
-    }
-    if (!line || /^\|[\s:|-]+$/.test(line) || /^\|.*(?:责任人|负责人|责任部门|截止时间|截止日期).*\|$/.test(line)) continue;
-    const body=line.replace(/^(?:[-*+]\s+|\d+[.、]\s*)/,'').trim();
-    const terms=body.match(/^(?:人名|术语|常用词|关键词)[：:](.+)/)?.[1] ?? (section==='term'?body:'');
-    if(terms){
-      for(const word of terms.split(/[，,、；;]/)) {
-        const term=word.trim().replace(/[。.]$/,'');
-        if(term.length<=30) items.push({kind:'term',body:term,quote:raw.trim()});
-      }
-      continue;
-    }
-    const kind=uncertain.test(body)?'question':/决定|决议|一致同意|审议通过|批准/.test(body)?'decision':
-      /已完成|已交付|已上线|^(?:背景|进展|里程碑)[：:]/.test(body)?'background':
-      /负责|截止|须于|待办|跟进|牵头/.test(body)?'task':section;
-    if (kind) items.push({kind,body,quote:raw.trim()});
+export function memorySections(markdown:string,limit=6000) {
+  const sections:string[]=[];
+  let remaining=markdown.trim();
+  while(remaining.length>limit){
+    const window=remaining.slice(0,limit);
+    const boundary=Math.max(window.lastIndexOf('\n'),window.lastIndexOf('。'),window.lastIndexOf('；'));
+    let end=boundary>limit/2?boundary+1:limit;
+    if(/[\uD800-\uDBFF]/.test(remaining[end-1]))end--;
+    sections.push(remaining.slice(0,end));
+    remaining=remaining.slice(end);
   }
-  return candidates(items,existing);
+  if(remaining.trim())sections.push(remaining);
+  return sections;
 }
 
-export function aiCandidates(reply:string,markdown:string,existing:Entry[]) {
+function findQuote(markdown:string,excerpt:string) {
+  if(markdown.includes(excerpt))return excerpt;
+  const flexible=excerpt.split(/\s+/).map(part=>part.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g,'\\$&')).join('[ \\t]*');
+  return markdown.match(new RegExp(flexible))?.[0]??'';
+}
+
+export type ModelNotes={memories:unknown[];hotwords:unknown[];model?:string};
+export function parseModelNotes(reply:string):ModelNotes {
   const clean=reply.replace(/<think>[\s\S]*?<\/think>/gi,'').trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,'');
   let parsed:unknown;
-  try {parsed=JSON.parse(clean);} catch {throw Error('模型没有返回有效的记忆列表，可以改用本机筛选');}
-  if(!Array.isArray(parsed)) throw Error('模型没有返回记忆列表');
+  try {parsed=JSON.parse(clean);} catch {throw Error('模型没有返回有效的记忆列表，请重试或切换模型。');}
+  if(Array.isArray(parsed))return {memories:parsed,hotwords:[]};
+  if(!parsed||typeof parsed!=='object')throw Error('模型没有返回记忆或热词列表。');
+  const {memories,hotwords}=parsed as Partial<ModelNotes>;
+  if(!Array.isArray(memories)&&!Array.isArray(hotwords))throw Error('模型没有返回记忆或热词列表。');
+  return {memories:Array.isArray(memories)?memories:[],hotwords:Array.isArray(hotwords)?hotwords:[]};
+}
+export function confirmedWords(raw:unknown[],source:string|null,existing:string[]=[]){
+  const key=(word:string)=>word.normalize('NFKC').toLowerCase();
+  const known=new Set(existing.map(key));
+  const words:string[]=[];
+  for(const value of raw){
+    if(typeof value!=='string')continue;
+    const word=value.trim();
+    if(!/^[\p{L}][\p{L}\p{N} .+#_·-]{1,29}$/u.test(word)||privateInfo.test(word)||known.has(key(word)))continue;
+    if(source!==null&&!source.includes(word))continue;
+    known.add(key(word));words.push(word);
+  }
+  return words;
+}
+export function aiCandidates(reply:string,markdown:string,existing:Entry[]) {
+  return validateMemories(parseModelNotes(reply).memories,markdown,existing);
+}
+export function validateMemories(parsed:unknown[],markdown:string|null,existing:Entry[]) {
   const items:Candidate[]=[];
-  for (const item of parsed) {
+  for (const raw of parsed) {
+    if(!raw||typeof raw!=='object')continue;
+    const item=raw as Record<string,unknown>;
     if (!item || typeof item.kind!=='string' || !Object.hasOwn(kinds,item.kind) || typeof item.body!=='string' || typeof item.quote!=='string') continue;
-    const quote=item.quote.trim(),body=item.body.trim();
-    if (quote.length<2 || quote.length>200 || !markdown.includes(quote) || (item.kind==='term' && !quote.includes(body))) continue;
+    const excerpt=item.quote.trim(),body=item.body.trim();
+    if (excerpt.length<2 || excerpt.length>200) continue;
+    const quote=markdown===null?excerpt:findQuote(markdown,excerpt);
+    if(!quote || quote.length>200 || (item.kind==='term' && !quote.includes(body))) continue;
     const kind=['decision','task'].includes(item.kind) && uncertain.test(quote+body)?'question':item.kind;
-    items.push({kind,body,quote});
+    const candidate:Candidate={kind:kind as Kind,body,quote};
+    if(kind==='task') {
+      const field=(value:unknown)=>typeof value==='string'&&value.trim()&&value.length<=30?findQuote(quote,value.trim()):'';
+      const owner=field(item.owner),deadline=field(item.deadline);
+      if(owner)candidate.owner=owner;
+      if(deadline)candidate.deadlineText=deadline;
+    }
+    items.push(candidate);
   }
   return candidates(items,existing);
 }

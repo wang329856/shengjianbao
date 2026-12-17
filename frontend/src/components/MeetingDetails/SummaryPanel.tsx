@@ -1,5 +1,6 @@
 "use client";
 import type { SummaryDetailLevel } from '@/lib/summary-detail-preferences';
+import type {SummaryExtraction} from '@/hooks/meeting-details/useSummaryGeneration';
 
 import { MeetingSummary, Summary, Transcript } from '@/types';
 import { BlockNoteSummaryView, BlockNoteSummaryViewRef } from '@/components/AISummary/BlockNoteSummaryView';
@@ -9,7 +10,7 @@ import { SummaryGeneratorButtonGroup } from './SummaryGeneratorButtonGroup';
 import { SummaryUpdaterButtonGroup } from './SummaryUpdaterButtonGroup';
 import { useEffect, useRef, useState, RefObject } from 'react';
 import { toast } from 'sonner';
-import { Languages, ChevronDown, PanelRightClose, Clock } from 'lucide-react';
+import { Languages, ChevronDown, PanelRightClose, Clock,BookOpen,PenLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -33,11 +34,15 @@ import { hasVisibleSummaryContent } from '@/lib/summary-content';
 import { formatMeetingFullTime } from '@/lib/meeting-time';
 import {rememberWord,TopicPicker,useLibrary} from '../Notebooks';
 import {summaryText} from '@/lib/topic-insights';
+import {glossary} from '@/lib/glossary';
+import type {ModelNotes} from '@/lib/topic-memory';
 import {syncWords} from '../Notebooks';
 import {TopicMemory} from '../TopicMemory';
 import { ScrollProgressBar, useScrolledContainer } from '@/components/design-system/ScrollStory';
 
 interface SummaryPanelProps {
+  extraction: SummaryExtraction;
+  onExtractionChange:(value:SummaryExtraction)=>void;
   detailLevel?: SummaryDetailLevel;
   onDetailLevelChange?: (detail: SummaryDetailLevel) => void;
   meeting: {
@@ -76,6 +81,8 @@ interface SummaryPanelProps {
 }
 
 export function SummaryPanel({
+  extraction,
+  onExtractionChange,
   detailLevel = 'normal',
   onDetailLevelChange,
   meeting,
@@ -109,6 +116,7 @@ export function SummaryPanel({
   onCollapseSummary,
 }: SummaryPanelProps) {
   const [summaryLang, setSummaryLang] = useState<string | null>(null);
+  const [reading,setReading]=useState(false);
   const [summaryLangStorage, setSummaryLangStorage] = useState<SummaryLanguageStorage>('metadata');
   const [langPickerOpen, setLangPickerOpen] = useState(false);
   const summaryScrollRef = useRef<HTMLDivElement>(null);
@@ -237,8 +245,14 @@ export function SummaryPanel({
 
   const isSummaryLoading = summaryStatus === 'processing' || summaryStatus === 'summarizing' || summaryStatus === 'regenerating';
   const hasSummary = hasVisibleSummaryContent(aiSummary);
+  const extractionOptions=transcripts.length>0 && <fieldset aria-label="生成时同步提取" disabled={isSummaryLoading} className="mt-2 flex max-w-full flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+    {([['memories','同时提取记忆'],['hotwords','同时提取热词']] as const).map(([key,label])=><label key={key} className="inline-flex cursor-pointer items-center gap-1.5 py-1 hover:text-foreground">
+      <input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-primary" checked={extraction[key]} onChange={event=>onExtractionChange({...extraction,[key]:event.target.checked})}/>{label}
+    </label>)}
+  </fieldset>;
   const library=useLibrary();
   const topic=library.topics.find(item=>item.id===library.links[meeting.id]);
+  const extracted=(aiSummary as {topic_suggestions?:ModelNotes}|null)?.topic_suggestions;
   const [canUndo, setCanUndo] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [restoredVersion, setRestoredVersion] = useState(0);
@@ -343,9 +357,12 @@ export function SummaryPanel({
                   onOpenModelSettings={onOpenModelSettings}
                   languageSlot={transcripts.length > 0 || hasSummary ? languageSlot : undefined}
                 />
+                {hasSummary && extractionOptions}
               </div>
 
+              {!topic && !isSummaryLoading && extracted && (!!extracted.memories.length || !!extracted.hotwords.length) && <span className="text-xs text-muted-foreground">选择专题后可核对本次提取的记忆和热词</span>}
               {topic && !isSummaryLoading && <TopicMemory topic={topic} meeting={meeting.id} remember={rememberWord} syncWords={syncWords}
+                generated={extracted} knownWords={glossary('',topic.words,library.global).words}
                 date={meeting.created_at} title={meeting.title} summary={hasSummary && !isSummaryDirty?summaryText(aiSummary):''}
                 transcript={transcripts.map(segment=>segment.text).join('\n')}
                 model={modelConfig.provider+':'+modelConfig.model}
@@ -353,7 +370,10 @@ export function SummaryPanel({
                 generate={!isModelConfigLoading && transcripts.length?context=>generateAfterSave(()=>onGenerateSummary([customPrompt,context].filter(Boolean).join('\n'))):undefined}/>}
               {canUndo && !isSummaryLoading && <Button variant="outline" size="sm" disabled={restoring || isSaving || isSummaryDirty} title={isSummaryDirty ? '请先保存当前修改' : '恢复上一次保存的纪要'} onClick={() => setConfirmRestoreOpen(true)}>恢复上一版纪要</Button>}
               {hasSummary && !isSummaryLoading && (
-                <div className="flex-shrink-0">
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" className="inline-flex items-center gap-1 rounded-lg p-2 text-xs hover:bg-secondary" aria-pressed={reading} title={reading?'直接编辑':'阅读模式'} onClick={()=>setReading(!reading)}>
+                    {reading?<PenLine size={15}/>:<BookOpen size={15}/>}<span className="hidden @[40rem]:inline">{reading?'编辑':'阅读'}</span>
+                  </button>
                   <SummaryUpdaterButtonGroup
                     isSaving={isSaving}
                     isDirty={isSummaryDirty}
@@ -401,7 +421,7 @@ export function SummaryPanel({
           hasModel={modelConfig.provider !== null && modelConfig.model !== null}
           isGenerating={isSummaryLoading}
           error={summaryError}
-        />
+        >{extractionOptions}</EmptyStateSummary>
       ) : (
         <div
           ref={summaryScrollRef}
@@ -413,6 +433,7 @@ export function SummaryPanel({
                 key={`${meeting.id}-${restoredVersion}`}
                 ref={summaryRef}
                 summaryData={aiSummary}
+                reading={reading}
                 onSave={onSaveSummary}
                 onSummaryChange={onSummaryChange}
                 onDirtyChange={onDirtyChange}

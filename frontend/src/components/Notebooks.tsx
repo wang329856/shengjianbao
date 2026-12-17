@@ -163,13 +163,13 @@ export function TopicPicker({meeting,kind='recording',disabled=false}:{meeting?:
     }}><Options topics={library.topics} automatic={!meeting && (library.automatic || library[kind]===unfiled)}/></select>
   </label>;
 }
-export function useTopicBrowser(start:()=>void) {
+export function useTopicBrowser(start:()=>void,initialFilter='*') {
   const {meetings}=useSidebar();
   const [imported,setImported]=useState<string[]>([]);
   const {topics,links,global,automatic} = useLibrary();
   const [prefs,setPrefs]=useState<{words:string;automatic:boolean;scope:string;initial:string}|null>(null);
   const [query,search]=useState('');
-  const [filter,choose] = useState('*');
+  const [filter,choose] = useState(initialFilter);
   const [selected,select] = useState<string[]|null>(null);
   const [draft,edit] = useState<Topic|null>(null);
   const [templates,load] = useState<{id:string;name:string}[]>([]);
@@ -195,13 +195,13 @@ export function useTopicBrowser(start:()=>void) {
       {current && <button className="flex items-center gap-1" title="管理专题" onClick={()=>edit(current)}><Settings2 size={15}/>管理专题</button>}
       <button className="flex items-center gap-1 text-primary" title="新建专题" onClick={()=>edit({id:crypto.randomUUID(),name:'',parent:current && !current.parent ? current.id : null,template:'',words:''})}><FolderPlus size={16}/>新建专题</button>
     </div>
-    <div className="flex gap-1.5 overflow-x-auto pb-1">
+    <div data-topic-strip className="flex gap-1.5 overflow-x-auto pb-1">
       {[{id:'*',name:'全部笔记',parent:null},{id:'',name:'未归类',parent:null},...ordered(topics)].map(topic=><button key={topic.id} aria-pressed={filter===topic.id} className={'flex max-w-64 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors '+(filter===topic.id?'border-primary/20 bg-primary/10 font-semibold text-primary':'border-transparent bg-muted/50 hover:bg-secondary')} onClick={()=>{choose(topic.id);select(null);}} onDragOver={event=>event.preventDefault()} onDrop={event=>{
         event.preventDefault();const meeting = event.dataTransfer.getData('application/x-meeting');
         if (meeting && topic.id!=='*') void move([meeting],topic.id);
       }}><Folder size={13}/><span className="truncate">{topic.parent && topics.find(parent=>parent.id===topic.parent)?.name+' / '}{topic.name}</span></button>)}
     </div>
-    {current && <div className="flex flex-wrap items-center gap-2"><TopicMemory topic={current} remember={rememberWord} notes={meetings.filter(item=>links[item.id]===current.id)} selected={selected} imported={imported} onImported={()=>setImported([])} syncWords={syncWords}/><button className="text-primary" onClick={()=>{publish({recording:current.id});start();}}>在此专题记录会议 →</button></div>}
+    {current && <div className="flex flex-wrap items-center gap-2"><TopicMemory topic={current} remember={rememberWord} notes={meetings.filter(item=>links[item.id]===current.id)} selected={selected} imported={imported} onImported={()=>setImported([])} knownWords={glossary('',current.words,global).words} syncWords={syncWords}/><button className="text-primary" onClick={()=>{publish({recording:current.id});start();}}>在此专题记录会议 →</button></div>}
     {selected && <select className={field} disabled={!selected.length} value="-" onChange={event=>void move(selected,event.target.value)}><option disabled value="-">将 {selected.length} 场会议移至…</option><Options topics={topics}/></select>}
     <Dialog open={!!prefs} onOpenChange={open=>{if(!open)setPrefs(null);}}><DialogContent className="max-h-[85vh] max-w-xl grid-cols-[minmax(0,1fr)] overflow-y-auto">
       <DialogTitle>智能词库与归类</DialogTitle>

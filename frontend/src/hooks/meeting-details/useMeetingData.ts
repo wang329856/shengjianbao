@@ -23,6 +23,7 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
 
   // Ref for BlockNoteSummaryView
   const blockNoteSummaryRef = useRef<BlockNoteSummaryViewRef>(null);
+  const latestSaved=useRef<MeetingSummary|null>(null);
 
   // Sidebar context
   const { setCurrentMeeting, setMeetings, meetings: sidebarMeetings } = useSidebar();
@@ -30,6 +31,7 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
   // Sync aiSummary state when summaryData prop changes (fixes display of fetched summaries)
   useEffect(() => {
     console.log('[useMeetingData] Syncing summary data from prop:', summaryData ? 'present' : 'null');
+    latestSaved.current=null;
     setAiSummary(summaryData);
   }, [summaryData]); // Only trigger when parent prop changes, not when aiSummary changes
 
@@ -47,11 +49,14 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
     const formattedSummary = 'markdown' in summary || 'summary_json' in summary
       ? summary
       : { MeetingName: meetingTitle, ...summary };
+    const generated=(aiSummary as {topic_suggestions?:unknown}|null)?.topic_suggestions;
+    const persisted=generated?{...formattedSummary,topic_suggestions:generated}:formattedSummary;
     await invokeTauri('api_save_meeting_summary', {
       meetingId: meeting.id,
-      summary: formattedSummary,
+      summary: persisted,
     });
-  }, [meeting.id, meetingTitle]);
+    latestSaved.current=persisted;
+  }, [meeting.id, meetingTitle,aiSummary]);
 
   const saveAllChanges = useCallback(async () => {
     setIsSaving(true);
@@ -61,7 +66,7 @@ export function useMeetingData({ meeting, summaryData, onMeetingUpdated }: UseMe
         console.log('💾 Saving BlockNote editor changes...');
         await blockNoteSummaryRef.current.saveSummary();
       } else if (aiSummary) {
-        await handleSaveSummary(aiSummary);
+        await handleSaveSummary(latestSaved.current??aiSummary);
       }
 
       toast.success("修改已保存");

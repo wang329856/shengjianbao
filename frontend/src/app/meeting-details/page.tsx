@@ -270,10 +270,10 @@ useEffect(()=>{
           <p role="alert" className="mb-4 text-sm font-medium text-destructive">{error}</p>
           <button
             type="button"
-            onClick={() => router.push('/')}
+            onClick={() => router.push('/library?return=1')}
             className="focus-ring rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            返回首页
+            返回笔记库
           </button>
         </div>
       </div>

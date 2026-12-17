@@ -451,8 +451,92 @@ pub fn extract_meeting_name_from_markdown(markdown: &str) -> Option<String> {
         .map(|line| line.trim_start_matches("# ").trim().to_string())
 }
 
+#[derive(Clone, Copy, serde::Deserialize)]
+pub struct SummaryExtraction {
+    memories: bool,
+    hotwords: bool,
+}
+
+impl Default for SummaryExtraction {
+    fn default() -> Self {
+        Self { memories: true, hotwords: true }
+    }
+}
+
+impl SummaryExtraction {
+    fn guidance(self) -> String {
+        if !self.memories && !self.hotwords {
+            return String::new();
+        }
+        let mut fields = Vec::new();
+        if self.memories {
+            fields.push(r#""memories":[{"kind":"task","body":"待办内容","quote":"原文连续摘录","owner":null,"deadline":null}]"#);
+        }
+        if self.hotwords {
+            fields.push(r#""hotwords":["原文专名"]"#);
+        }
+        let mut prompt = String::from("\n\n");
+        for line in include_str!("summary_extras.md").lines() {
+            if (!self.memories && line.starts_with("memories ")) || (!self.hotwords && line.starts_with("hotwords ")) {
+                continue;
+            }
+            prompt.push_str(&line.replace("{{fields}}", &fields.join(",")));
+            prompt.push('\n');
+        }
+        prompt
+    }
+}
+
+fn source_fragment<'a>(source: &'a str, excerpt: &str) -> Option<&'a str> {
+    let excerpt = excerpt.trim();
+    if excerpt.is_empty() { return None; }
+    if let Some(start) = source.find(excerpt) {
+        return Some(&source[start..start + excerpt.len()]);
+    }
+    let pattern = excerpt.split_whitespace().map(regex::escape).collect::<Vec<_>>().join(r"[ \t]*");
+    Regex::new(&pattern).ok()?.find(source).map(|matched| matched.as_str())
+}
+
+fn split_extras(markdown: &str, transcript: &str, extraction: SummaryExtraction) -> (String, Option<serde_json::Value>) {
+    static MARKER: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?im)^[ \t]*(?:<!--[ \t]*)?SJ_NOTES\b[ \t:]*").unwrap());
+    let Some(marker) = MARKER.find(markdown) else {
+        return (markdown.to_owned(), None);
+    };
+    let visible = markdown[..marker.start()].trim_end().to_owned();
+    if !extraction.memories && !extraction.hotwords { return (visible, None); }
+    let raw = markdown[marker.end()..].split("-->").next().unwrap_or_default().trim();
+    let raw = raw.trim_start_matches("```json").trim_end_matches("```").trim();
+    if raw.len() > 32768 || contains_reasoning_marker(raw) {
+        return (visible, None);
+    }
+    let Ok(data) = serde_json::from_str::<serde_json::Value>(raw) else {
+        return (visible, None);
+    };
+    let memories: Vec<_> = data["memories"].as_array().filter(|_| extraction.memories).into_iter().flatten().take(24).filter_map(|item| {
+        let excerpt = item["quote"].as_str()?.trim();
+        if excerpt.chars().count() > 200 { return None; }
+        let quote = source_fragment(transcript, excerpt)?;
+        let body = item["body"].as_str()?.trim();
+        let kind = item["kind"].as_str()?;
+        if !(2..=200).contains(&quote.chars().count())
+            || !(2..=320).contains(&body.chars().count())
+            || !matches!(kind, "decision" | "task" | "question" | "background") {
+            return None;
+        }
+        let field = |key: &str| item[key].as_str().filter(|value| kind == "task" && value.chars().count() <= 30)
+            .and_then(|value| source_fragment(quote, value));
+        Some(serde_json::json!({"kind":kind,"body":body,"quote":quote,"owner":field("owner"),"deadline":field("deadline")}))
+    }).take(8).collect();
+    let hotwords: Vec<_> = data["hotwords"].as_array().filter(|_| extraction.hotwords).into_iter().flatten().take(36)
+        .filter_map(|item| item.as_str().map(str::trim))
+        .filter(|word| (2..=30).contains(&word.chars().count()) && transcript.contains(word) && word.chars().any(char::is_alphabetic))
+        .take(12).collect();
+    (visible, Some(serde_json::json!({"memories":memories,"hotwords":hotwords})))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct GeneratedMeetingSummary {
+    pub suggestions: Option<serde_json::Value>,
     pub final_markdown: String,
     pub successful_chunk_count: i64,
     pub reasoning_stripped: bool,
@@ -482,6 +566,7 @@ pub(crate) async fn generate_meeting_summary(
     summary_language: Option<&str>,
     detected_transcript_language: Option<&str>,
     detail: SummaryDetail,
+    extraction: SummaryExtraction,
 ) -> Result<GeneratedMeetingSummary, String> {
     if cancellation_token.is_some_and(CancellationToken::is_cancelled) {
         return Err("已取消生成纪要".to_string());
@@ -646,8 +731,9 @@ pub(crate) async fn generate_meeting_summary(
             "Generating final markdown report with template: {}",
             template_id
         );
-        let final_system_prompt =
+        let mut final_system_prompt =
             final_report_prompt_for_source(template_id, template, text, language, detail);
+        final_system_prompt.push_str(&extraction.guidance());
         let mut final_user_prompt =
             format!("<transcript_chunks>\n{content_to_summarize}\n</transcript_chunks>\n");
         if !custom_prompt.is_empty() {
@@ -687,8 +773,11 @@ pub(crate) async fn generate_meeting_summary(
         )
     };
 
+    let (final_markdown, suggestions) = split_extras(&final_markdown, text, extraction);
+    require_visible_markdown("Final summary", &clean_llm_markdown_detailed(&final_markdown))?;
     Ok(GeneratedMeetingSummary {
         final_markdown,
+        suggestions,
         successful_chunk_count,
         reasoning_stripped,
         generation_language: language,
@@ -698,6 +787,53 @@ pub(crate) async fn generate_meeting_summary(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn extracts_only_grounded_extras_and_hides_incomplete_payloads() {
+        let transcript = "顾言负责下周五提交星河平台报告。";
+        let reply = r#"正文
+<!--SJ_NOTES
+{"memories":[{"kind":"task","body":"提交报告","owner":"顾言","deadline":"明天","quote":"顾言负责下周五提交星河平台报告。"},{"kind":"decision","body":"虚假决定","quote":"不存在的原文"}],"hotwords":["星河平台","外部人名","顾言"]}
+-->"#;
+        let (body, data) = split_extras(reply, transcript, SummaryExtraction::default());
+        let data = data.unwrap();
+        assert_eq!(body, "正文");
+        assert_eq!(data["memories"].as_array().unwrap().len(), 1);
+        assert_eq!(data["memories"][0]["owner"], "顾言");
+        assert!(data["memories"][0]["deadline"].is_null());
+        assert_eq!(data["hotwords"], serde_json::json!(["星河平台","顾言"]));
+        assert_eq!(split_extras("正文\n<!-- SJ_NOTES\n{", transcript, Default::default()), ("正文".into(), None));
+        assert_eq!(split_extras("普通正文", transcript, Default::default()), ("普通正文".into(), None));
+    }
+
+    #[test]
+    fn extraction_switches_control_both_prompt_and_saved_fields() {
+        let transcript = "顾言负责12月16日上线。";
+        let reply = r#"纪要
+<!--SJ_NOTES
+{"memories":[{"kind":"task","body":"上线","owner":"顾言","deadline":"12 月 16 日","quote":"顾言负责12 月 16 日上线。"}],"hotwords":["顾言"]}
+-->"#;
+        for memories in [true, false] {
+            for hotwords in [true, false] {
+                let extraction = SummaryExtraction { memories, hotwords };
+                let prompt = extraction.guidance();
+                assert_eq!(prompt.contains("memories"), memories);
+                assert_eq!(prompt.contains("hotwords"), hotwords);
+                assert_eq!(prompt.is_empty(), !memories && !hotwords);
+                let (text, saved) = split_extras(reply, transcript, extraction);
+                assert_eq!(text, "纪要");
+                assert_eq!(saved.is_some(), memories || hotwords);
+                if let Some(data) = saved {
+                    assert_eq!(data["memories"].as_array().unwrap().len(), memories as usize);
+                    assert_eq!(data["hotwords"].as_array().unwrap().len(), hotwords as usize);
+                    if memories {
+                        assert_eq!(data["memories"][0]["deadline"], "12月16日");
+                        assert_eq!(data["memories"][0]["quote"], transcript);
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn source_budgets_count_unicode_characters_and_non_cjk_words() {

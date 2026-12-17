@@ -47,6 +47,7 @@ const response = (overrides: Partial<SummaryProcessResponse> = {}): SummaryProce
 });
 let configuredModel = 'test';
 let withReference=false;
+let extraction:{memories:boolean;hotwords:boolean}|undefined;
 let configuredDetail: 'detailed' | 'normal' | 'concise' | undefined;
 let state: ReturnType<typeof useSummaryGeneration>;
 function Status({ initialSummary, meetingId = 'meeting-a' }: {
@@ -57,6 +58,7 @@ function Status({ initialSummary, meetingId = 'meeting-a' }: {
   state = useSummaryGeneration({
     reference:withReference?{id:'daily_standup',name:'样例',description:'参考',reference:true}:undefined,
     detailLevel: configuredDetail,
+    extraction,
     meeting: { id: meetingId, created_at: '2026-09-01T00:00:00Z' },
     transcripts: [], modelConfig: { provider: 'ollama', model: configuredModel, whisperModel: 'base' },
     isModelConfigLoading: false, selectedTemplate: 'daily_standup',
@@ -128,6 +130,18 @@ describe('summary state restored when returning to a meeting', () => {
     await act(async () => { resolve([{ name: 'test' }]); await generation; });
     expect(invoke.mock.calls.filter(([command]) => command === 'api_process_transcript')).toHaveLength(0);
     expect(state.summaryStatus).toBe('idle');
+  });
+  test('同步提取默认全选，独立切换记忆与热词的四种组合传递至后端',async()=>{
+    try {
+      for(const selected of [undefined,{memories:true,hotwords:false},{memories:false,hotwords:true},{memories:false,hotwords:false}]){
+        extraction=selected;
+        await show(null);
+        await show(response({status:'idle',start:null,data:null}));
+        await act(async()=>{await state.handleGenerateSummary();});
+        const calls=invoke.mock.calls.filter(([command])=>command==='api_process_transcript');
+        expect(calls.at(-1)?.[1]?.extraction).toEqual(selected??{memories:true,hotwords:true});
+      }
+    } finally {extraction=undefined;}
   });
   test('passes the selected summary length through IPC and defaults to normal', async () => {
     for (const detail of [undefined, 'detailed', 'concise'] as const) {

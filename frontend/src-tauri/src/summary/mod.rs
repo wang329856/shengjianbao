@@ -42,6 +42,7 @@ pub struct CustomOpenAIConfig {
 }
 
 pub mod commands;
+pub mod note_images;
 pub mod local_agent;
 pub(crate) mod model_settings;
 pub(crate) mod language_detection;

@@ -68,7 +68,11 @@ function restoredSummaryStatus(response?: SummaryProcessResponse | null): Summar
 
 import {rememberTemplate,type TemplateChoice} from '@/lib/template-preferences';
 
+export type SummaryExtraction={memories:boolean;hotwords:boolean};
+export const defaultExtraction:SummaryExtraction={memories:true,hotwords:true};
+
 interface UseSummaryGenerationProps {
+  extraction?:SummaryExtraction;
   reference?:TemplateChoice;
   detailLevel?: SummaryDetailLevel;
   initialSummary?: SummaryProcessResponse | null;
@@ -87,6 +91,7 @@ interface UseSummaryGenerationProps {
 }
 
 export function useSummaryGeneration({
+  extraction=defaultExtraction,
   reference,
   detailLevel = 'normal',
   initialSummary,
@@ -397,6 +402,7 @@ export function useSummaryGeneration({
         referenceApproved:!!reference,
         summaryLanguage,
         detailLevel,
+        extraction,
       });
       const processId = result.process_id;
       rememberTemplate(selectedTemplate);
@@ -412,7 +418,7 @@ export function useSummaryGeneration({
     } catch (error) {
       await failGeneration(generationId, isRegeneration, error instanceof Error ? error.message : typeof error==='string'?error:"纪要生成失败。");
     }
-  }, [reference,detailLevel, failGeneration, meeting.created_at, meeting.id, modelConfig, onMeetingUpdated, selectedTemplate, setAiSummary, startSummaryPolling, updateMeetingTitle]);
+  }, [reference,detailLevel,extraction, failGeneration, meeting.created_at, meeting.id, modelConfig, onMeetingUpdated, selectedTemplate, setAiSummary, startSummaryPolling, updateMeetingTitle]);
 
   // Helper function to fetch ALL transcripts for summary generation
   const fetchAllTranscripts = useCallback(async (meetingId: string): Promise<Transcript[]> => {

@@ -8,15 +8,17 @@ import {BookOpen,Pin} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from './ui/dialog';
 import {Button} from './ui/button';
 import {useSidebar} from './Sidebar/SidebarProvider';
-import {aiCandidates,brief,historyPrompt,identity,kinds,localCandidates,type Entry,type Kind,type Memory,type Candidate} from '@/lib/topic-memory';
+import {brief,confirmedWords,historyPrompt,identity,kinds,memorySections,parseModelNotes,validateMemories,type ModelNotes,type Entry,type Kind,type Memory} from '@/lib/topic-memory';
 
 import {useTopicAI} from './TopicAI';
 import {askTopic,authorizeTopic} from '@/lib/topic-ai';
 import {ProjectDigest,TaskFields,TaskMeta} from './ProjectDigest';
-import {fromNotes,proposeItems,recommendHistory,summaryText,type SourceNote,type Suggestion} from '@/lib/topic-insights';
+import {proposeItems,recommendHistory,summaryText,type SourceNote,type Suggestion} from '@/lib/topic-insights';
 
 type Props={
   summary?:string;
+  generated?:ModelNotes;
+  knownWords?:string[];
   transcript?:string;
   title?:string;
   date?:string;
@@ -45,7 +47,7 @@ export function TopicMemory(props:Props) {
   return <MemoryPanel key={JSON.stringify([props.topic.id,props.meeting,props.model])} {...props}/>;
 }
 
-function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,transcript,title,date,notes,selected,imported,onImported,syncWords}:Props) {
+function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,transcript,title,date,notes,selected,imported,onImported,syncWords,generated,knownWords=[]}:Props) {
   const router=useRouter();
   const {setCurrentMeeting}=useSidebar();
   const [open,show]=useState(false);
@@ -65,17 +67,24 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
   const live=useRef(true);
   const latest=useRef(0);
   const locked=useRef(false);
-  const [linkWords,setLinkWords]=useState(true);
+  const [words,setWords]=useState<string[]>([]);
+  const [selectedWords,selectWords]=useState<string[]>([]);
   const [report,setReport]=useState('');
   const active=brief(rows);
-  const automatic=useMemo(()=>meeting && summary && loaded?fromNotes([{id:meeting,title:title??'',created_at:date,text:summary}],rows):[],[meeting,summary,loaded,title,date,rows]);
   const recommended=useMemo(()=>meeting && transcript?recommendHistory(rows,meeting,transcript,date):[],[meeting,transcript,date,rows]);
   const preferred=new Set(recommended.map(row=>row.id));
   const chosen=notes?.filter(note=>!selected || selected.includes(note.id))??[];
   const fresh=notes?.filter(note=>imported?.includes(note.id))??[];
-  const terms=[...new Set(picked.map(index=>proposals[index]).filter(Boolean).map(item=>item.kind==='term'?item.body.trim():item.kind==='task'?item.owner?.trim():null).filter((word):word is string=>!!word && /^[\p{L}][\p{L}\p{N} .+#_-]{1,29}$/u.test(word)))];
-  function review(items:Suggestion[]){
-    propose(items);pick(items.flatMap((item,index)=>item.similar||item.nearby?[]:[index]));
+  const attached=meeting&&generated&&loaded?proposeItems({id:meeting,title:title??'',created_at:date},validateMemories(generated.memories,null,rows),rows):[];
+  const attachedWords=confirmedWords(generated?.hotwords??[],null,knownWords);
+  function review(items:Suggestion[],hotwords:string[]){
+    propose(items);pick(items.flatMap((item,index)=>item.similar||item.nearby?[]:[index]).slice(0,240));
+    setWords(hotwords);selectWords(hotwords);
+  }
+  function reviewGenerated(){
+    review(attached,attachedWords);
+    setReport('生成纪要时同步提取 · '+(generated?.model||'纪要模型')+' · 已核对转写原文，未再次调用模型。');
+    show(true);
   }
   function revise(index:number,patch:Partial<Suggestion>){
     propose(proposals.map((item,position)=>position===index?{...item,...patch}:item));
@@ -99,7 +108,8 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
     return ()=>{latest.current++;window.removeEventListener('topic-memory-changed',changed);};
   },[open,recap,topic.id,meeting]);
   function close() {
-    if (busy || ((draft || proposals.length>0) && !window.confirm('放弃未保存的记忆草稿？'))) return;
+    if (busy || ((draft || proposals.length>0 || words.length>0) && !window.confirm('放弃未保存的记忆和热词候选？'))) return;
+    setWords([]);selectWords([]);
     show(false);setReport('');edit(null);propose([]);pick([]);select([]);setSource('');setError('');choose('');search('');setLimit(20);
   }
   async function work(label:string,operation:()=>Promise<void>) {
@@ -118,58 +128,63 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
   function update(row:Memory,entry:Entry,archived=row.archived,pinned=row.pinned) {
     return save({action:'Edit',id:row.id,revision:row.revision,entry:clean(entry),archived,pinned});
   }
-  async function scan(ai:boolean) {
-    if(!read) return;
-    const text=source || (await read()).trim() || summary || '';
-    if (!live.current) return;
-    if (!text) throw Error('未读到正文，可粘贴纪要节选或手动添加。');
-    setSource(text);
-    let items:Candidate[];
-    if (ai) {
-      if(!authorizeTopic(aiChoice.model,text.length+' 字当前纪要'))return;
-      const reply=await askTopic('memory',aiChoice.model,{summary:text});
-      items=aiCandidates(reply,text,rows);
-      if(!items.length){items=localCandidates(text,rows);setReport('模型没有返回可核对的新候选，以下为本机规则补充。');}
-      else setReport('AI 提取 · '+aiChoice.model+' · 核对原文后再保存');
-    } else items=localCandidates(text,rows);
-    review(proposeItems({id:meeting!,title:title??'',created_at:date},items,rows));
-    if (!items.length) toast.info('没有新的可核对候选，可调整节选或手动添加。');
-  }
-  async function batch(targets:SourceNote[],ai=false) {
-    show(true);setReport('');
-    const current=await fetchRows(topic.id);
-    const texts:(SourceNote & {text:string})[]=[];
-    let failed=0;
-    for(const note of targets){
+  async function extract(texts:(SourceNote & {text:string})[],current:Memory[],skipped=0) {
+    const modelName=aiChoice.model;
+    if(!modelName)throw Error('请先选择专题模型，或手动添加记忆。');
+    const parts=texts.flatMap(note=>memorySections(note.text).map(summary=>({note,summary})));
+    if(!parts.length)throw Error('未读到可提取的纪要正文，请检查所选笔记。');
+    const length=parts.reduce((total,part)=>total+part.summary.length,0);
+    if(!authorizeTopic(modelName,texts.length+' 份纪要的文字，共 '+length+' 字，分 '+parts.length+' 次请求'))return;
+    const suggestions:Suggestion[]=[];
+    const hotwords:string[]=[];
+    let errors=0;
+    let lastError='';
+    for(const [index,{note,summary}] of parts.entries()){
       if(!live.current)return;
-      setBusy('正在本机整理 '+(texts.length+failed+1)+' / '+targets.length);
+      setBusy(modelName+' · 正在提取 '+(index+1)+' / '+parts.length);
       try {
-        const result=await invoke<{data:unknown;status:string}>('api_get_summary',{meetingId:note.id});
-        const text=result?.status==='completed'?summaryText(result.data):'';
-        if(text)texts.push({...note,text});else failed++;
-      } catch {failed++;}
+        const reply=await askTopic('memory',modelName,{summary});
+        const result=parseModelNotes(reply);
+        const items=validateMemories(result.memories,summary,current);
+        hotwords.push(...confirmedWords(result.hotwords,summary,[...knownWords,...hotwords]).slice(0,12));
+        suggestions.push(...proposeItems(note,items,current,suggestions));
+      }catch(failure){
+        errors++;
+        lastError=String(failure).slice(0,160);
+        if(parts.length===1 || (errors===3 && index===2))throw Error('模型提取失败，未写入记忆。'+lastError);
+      }
     }
     if(!live.current)return;
-    setRows(current);setLoaded(true);
-    let suggestions:Suggestion[]=[];
-    let fallback=0;
-    if(ai && texts.length){
-      if(!authorizeTopic(aiChoice.model,texts.length+' 份纪要，共 '+texts.reduce((total,note)=>total+note.text.length,0)+' 字，逐份提取，最多 '+texts.length+' 次请求'))return;
-      for(const [index,note] of texts.entries()){
-        if(!live.current)return;
-        setBusy('AI 提取 '+(index+1)+' / '+texts.length);
-        let candidates:Candidate[]=[];
-        try{
-          const reply=await askTopic('memory',aiChoice.model,{summary:note.text});
-          candidates=aiCandidates(reply,note.text,current);
-        }catch{}
-        if(!candidates.length){fallback++;candidates=localCandidates(note.text,current);}
-        suggestions.push(...proposeItems(note,candidates,current,suggestions));
-      }
-    }else suggestions=fromNotes(texts,current);
-    review(suggestions);
-    setReport((ai?'AI 批量提取 · '+fallback+' 份无有效结果，已用规则补充。共分析 ':'已在本机分析 ')+texts.length+' 份，跳过 '+failed+' 份无正文或读取失败的笔记。去重后 '+suggestions.length+' 条候选。');
-    if(!failed)onImported?.();
+    review(suggestions,hotwords);
+    const status=suggestions.length||hotwords.length?'提取到 '+suggestions.length+' 条记忆、'+hotwords.length+' 个新热词。':'没有可核对的新候选，未写入记忆或词库。';
+    setReport('AI 提取 · '+modelName+' · '+(parts.length-errors)+' / '+parts.length+' 段成功。'+status+(skipped?'跳过 '+skipped+' 份无正文或读取失败的笔记。':''));
+    if(errors)setError(errors+' 段提取失败，未补充其他来源的内容。'+lastError);
+    if(!skipped&&!errors&&texts.some(note=>imported?.includes(note.id)))onImported?.();
+  }
+  async function scan() {
+    if(!read || !meeting)return;
+    setReport('');
+    const text=source.trim() || (await read()).trim() || summary || '';
+    if(!live.current)return;
+    if(!text)throw Error('未读到正文，可粘贴纪要节选或手动添加。');
+    await extract([{id:meeting,title:title??'',created_at:date,text}],rows);
+  }
+  async function batch(targets:SourceNote[]) {
+    setReport('');
+    const current=await fetchRows(topic.id);
+    const texts:(SourceNote & {text:string})[]=[];
+    for(const [index,note] of targets.entries()){
+      if(!live.current)return;
+      setBusy('正在读取纪要 '+(index+1)+' / '+targets.length);
+      try {
+        const result=await invoke<{data:unknown;status:string}>('api_get_summary',{meetingId:note.id});
+        const text=result?.status==='completed'?summaryText(result.data).trim():'';
+        if(text)texts.push({...note,text});
+      } catch {continue;}
+    }
+    if(!live.current)return;
+    setRows(current);
+    await extract(texts,current,targets.length-texts.length);
   }
   async function useHistory() {
     if (!generate || !meeting) return;
@@ -183,37 +198,35 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
     select([]);show(false);setSource('');await generate(context);
   }
   const button='rounded px-1 py-0.5 text-xs text-primary hover:bg-secondary disabled:opacity-50';
-  const writing=!!draft || !!proposals.length;
+  const writing=!!draft || !!proposals.length || !!words.length;
   return <>
     <button type="button" className="inline-flex min-w-0 items-center gap-1 rounded-lg border bg-background px-2 py-1 text-xs hover:bg-secondary" onClick={()=>show(true)}>
       <BookOpen size={14}/>{recap?'会前回顾':'专题记忆'}{recap && loaded && ' · '+active.length}
     </button>
-    {!!automatic.length && <button className={button} onClick={()=>{review(automatic);show(true);}}>核对 {automatic.length} 条新记忆</button>}
+    {read && (attached.length||attachedWords.length?<button type="button" className={button} onClick={reviewGenerated}>核对 AI 记忆 {attached.length} · 热词 {attachedWords.length}</button>:<button type="button" className={button} onClick={()=>show(true)}>AI 提取记忆与热词</button>)}
     {generate && !!recommended.length && <button className={button} onClick={()=>{select(recommended);show(true);}}>推荐引用 {recommended.length} 条</button>}
-    {!!chosen.length && <button className={button} disabled={!!busy || (!!selected && chosen.length>20)} onClick={()=>void work('读取中',()=>batch(chosen.slice().sort((left,right)=>(right.created_at??'').localeCompare(left.created_at??'')).slice(0,20)))}>
-      {selected?'分析选中 '+chosen.length+' 份（限 20）':'从最近 '+Math.min(chosen.length,20)+' 份纪要建立记忆'}</button>}
-    {fresh.length>1 && <button className={button} onClick={()=>void work('本机筛选中',()=>batch(fresh))}>整理刚导入的 {fresh.length} 份纪要</button>}
+    {!!chosen.length && <button type="button" className={button} onClick={()=>show(true)}>{fresh.length>1?'AI 提取刚导入的纪要':'AI 批量提取记忆'}</button>}
     <Dialog open={open} onOpenChange={value=>{if(!value)close();}}><DialogContent className="max-h-[88vh] max-w-2xl grid-cols-[minmax(0,1fr)] overflow-y-auto">
       <DialogTitle className="break-words pr-6">{recap?'会前回顾':'专题记忆'} · {topic.name}</DialogTitle>
       <DialogDescription>仅本专题可见，保存在本机。置顶优先，已完成或归档的内容不参与回顾。删除专题或来源会议会清理关联记忆。</DialogDescription>
       <fieldset disabled={!!busy || !loaded} className="min-w-0 space-y-3 text-sm">
         {!writing && (read || notes) && <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/60 p-3">
           {aiChoice.picker}
-          {read && <Button size="sm" disabled={!aiChoice.model} onClick={()=>void work('AI 提取中',()=>scan(true))}>AI 提取本场记忆</Button>}
-          {!!chosen.length && <Button size="sm" disabled={!aiChoice.model || (!!selected && chosen.length>20)} onClick={()=>void work('读取中',()=>batch(chosen.slice().sort((left,right)=>(right.created_at??'').localeCompare(left.created_at??'')).slice(0,20),true))}>AI 批量提取 {Math.min(chosen.length,20)} 份</Button>}
-          <p className="text-xs text-muted-foreground">内置模型在本机运行。使用已配置的外部服务或 Agent 前将单独确认。模型选择不改变正式纪要配置。</p>
+          {read && <Button size="sm" disabled={!aiChoice.model} onClick={()=>void work('AI 提取中',scan)}>{source.trim()?'AI 提取节选':'AI 提取本场记忆与热词'}</Button>}
+          {fresh.length>1 && <Button size="sm" disabled={!aiChoice.model} onClick={()=>void work('读取中',()=>batch(fresh))}>AI 提取刚导入的 {fresh.length} 份</Button>}
+          {!!chosen.length && <Button size="sm" disabled={!aiChoice.model || (!!selected && chosen.length>20)} onClick={()=>void work('读取中',()=>batch(chosen.slice().sort((left,right)=>(right.created_at??'').localeCompare(left.created_at??'')).slice(0,20)))}>{selected?'AI 提取选中 '+chosen.length+' 份（限 20）':'AI 提取最近 '+Math.min(chosen.length,20)+' 份'}</Button>}
+          <p className="text-xs text-muted-foreground">同一次请求提取记忆与热词。内置模型在本机运行，外部服务或 Agent 单独确认；图片不会发送。</p>
         </div>}
         {recap && !writing && <ProjectDigest rows={rows} recap/>}
         {report && <p role="status" className="text-xs text-muted-foreground">{report}</p>}
         {!writing && <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={()=>edit({entry:{kind:'background',body:''}})}>手动添加</Button>
-          {read && <Button size="sm" onClick={()=>void work('本机筛选中',()=>scan(false))}>从纪要筛选</Button>}
           {read && <button className={button} onClick={()=>void work('读取中',async()=>setSource(await read()))}>读取当前纪要</button>}
         </div>}
         {read && !writing && <details open={!!source} className="space-y-2 rounded-lg border p-2"><summary className="cursor-pointer text-xs">核对节选 / AI 提取（可选）</summary>
           <textarea aria-label="记忆提取原文" className={field+' w-full'} rows={5} value={source} onChange={event=>setSource(event.target.value)} placeholder="可粘贴脱敏节选，修改不影响原纪要。"/>
-          <Button size="sm" variant="outline" disabled={!source.trim()||!aiChoice.model} onClick={()=>void work('提取中',()=>scan(true))}>发送预览文字给 AI 提取</Button>
-          <p className="text-xs text-muted-foreground">{aiChoice.model} · 每次最多 12 条，只接收附有原文摘录的候选。</p>
+          <Button size="sm" variant="outline" disabled={!source} onClick={()=>setSource('')}>清空节选，使用当前纪要</Button>
+          <p className="text-xs text-muted-foreground">{aiChoice.model} · 长纪要分段提取，记忆需有原文摘录，热词须出现在原文中。</p>
         </details>}
         {draft && <div className="space-y-2 rounded-lg border p-3">
           <select className={field} aria-label="记忆类型" value={draft.entry.kind} onChange={event=>edit({...draft,entry:{...draft.entry,kind:event.target.value as Kind}})}>{options}</select>
@@ -222,9 +235,15 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
           <div className="flex gap-2"><Button size="sm" disabled={!draft.entry.body.trim()} onClick={()=>void work('保存中',()=>draft.original?update(draft.original,draft.entry):save({action:'Add',source:meeting??null,entries:[clean(draft.entry)]}))}>保存记忆</Button>
           <Button size="sm" variant="outline" onClick={()=>edit(null)}>取消</Button></div>
         </div>}
-        {!!proposals.length && <div className="space-y-2">
-          <p className="text-xs">已预选不重复的新内容。请核对摘录、负责人和推算日期，确认后才写入。</p>
-          <button className={button} onClick={()=>picked.length?pick([]):review(proposals)}>{picked.length?'清空选择':'选中无重复项'}</button>
+        {(!!proposals.length||!!words.length) && <div className="space-y-2">
+          {!!words.length&&<div className="space-y-2 rounded-xl bg-secondary/50 p-3">
+            <div className="flex flex-wrap items-center gap-2"><strong className="text-sm">专题热词 · {selectedWords.length} / {words.length}</strong>
+              <button type="button" className={button} onClick={()=>selectWords(selectedWords.length?[]:words)}>{selectedWords.length?'取消全选热词':'全选热词'}</button></div>
+            <div className="flex flex-wrap gap-2">{words.map(word=><button type="button" className="max-w-full break-all rounded-lg border bg-background px-2 py-1 text-xs aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary" key={word} aria-pressed={selectedWords.includes(word)} onClick={()=>selectWords(selectedWords.includes(word)?selectedWords.filter(item=>item!==word):[...selectedWords,word])}>{word}</button>)}</div>
+            <p className="text-xs text-muted-foreground">只加入「{topic.name}」词库，不修改全局词库。向联网转写服务发送热词仍需授权。</p>
+          </div>}
+          {!!proposals.length&&<p className="text-xs">已预选不重复的新内容。请核对摘录、负责人和推算日期，确认后才写入。每次最多保存 240 条。</p>}
+          {!!proposals.length&&<button className={button} onClick={()=>pick(picked.length?[]:proposals.flatMap((item,index)=>item.similar||item.nearby?[]:[index]).slice(0,240))}>{picked.length?'清空记忆选择':'选中无重复项'}</button>}
           {proposals.map((item,index)=><div key={index} className="space-y-1 rounded-lg border p-2">
             <p className="text-xs text-muted-foreground">{item.title}</p>
             <label><input type="checkbox" checked={picked.includes(index)} onChange={event=>pick(event.target.checked?[...picked,index]:picked.filter(value=>value!==index))}/> 记住 </label>
@@ -240,18 +259,22 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
             </div>:item.nearby && <p className="text-xs text-primary">与本批候选相似，建议只保留一条：{item.nearby}</p>}
             <p className="break-words text-xs text-muted-foreground">摘录：{item.quote}</p>
           </div>)}
-          {syncWords && !!terms.length && <label className="block text-xs"><input type="checkbox" checked={linkWords} onChange={event=>setLinkWords(event.target.checked)}/> 同步到专题词库：{terms.join('、')}（不改全局词库，发送热词仍需授权）</label>}
-          <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!picked.length} onClick={()=>void work('保存中',async()=>{
+          <div className="flex flex-wrap gap-2"><Button size="sm" disabled={(!picked.length&&!selectedWords.length)||picked.length>240} onClick={()=>void work('保存中',async()=>{
             const entries=picked.map(index=>clean(proposals[index]));
             const all=[...rows,...entries].map(identity);
             if(entries.some(item=>!item.body) || new Set(all).size!==new Set(rows.map(identity)).size+entries.length) throw Error('请去除空白或重复的候选');
-            await save({action:'Batch',items:picked.map((index,position)=>{
+            if(entries.length)await save({action:'Batch',items:picked.map((index,position)=>{
               const item=proposals[index];
               return {source:item.source,entry:entries[position],replaces:item.merge && item.similar?[item.similar.id,item.similar.revision]:undefined};
             })});
-            if(linkWords && terms.length && syncWords)await syncWords(topic.id,terms);
-            setReport('');
-          })}>确认记住 {picked.length} 条</Button><Button variant="outline" size="sm" onClick={()=>{propose([]);pick([]);}}>放弃候选</Button></div>
+            if(selectedWords.length && syncWords){
+              if(!await syncWords(topic.id,selectedWords)){
+                setReport(entries.length?'记忆已保存。热词写入失败，请调整后重试。':'热词写入失败，请调整后重试。');return;
+              }
+              toast.success('已更新专题词库');
+            }
+            review([],[]);setReport('');
+          })}>确认保存 · 记忆 {picked.length} · 热词 {selectedWords.length}</Button><Button variant="outline" size="sm" onClick={()=>{review([],[]);setReport('');}}>放弃候选</Button></div>
         </div>}
         {!writing && <>
           <div className="flex gap-2"><input className={field+' flex-1'} placeholder="搜索记忆或来源会议" value={query} onChange={event=>{search(event.target.value);setLimit(20);}}/>
@@ -259,7 +282,7 @@ function MemoryPanel({topic,meeting,model,read,generate,remember,recap,summary,t
           </div>
           {generate && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">默认生成不引用记忆。最多勾选 6 条作为一次性背景。{recommended.length>0 && <button className={button} onClick={()=>select(recommended)}>采用推荐</button>}
             <Button size="sm" disabled={!background.length} onClick={()=>void work('准备生成',useHistory)}>带入 {background.length} 条并生成</Button></div>}
-          {!visible.length && loaded && <p className="py-4 text-center text-muted-foreground">{rows.length?'没有符合条件的记忆':'还没有记忆。可以手动添加，或在本专题的会议纪要中筛选。'}</p>}
+          {!visible.length && loaded && <p className="py-4 text-center text-muted-foreground">{rows.length?'没有符合条件的记忆':'还没有记忆。可用专题模型从纪要提取，也可以手动添加。'}</p>}
           {visible.slice(0,limit).map(row=><article className="space-y-1 rounded-xl border p-3" key={row.id}>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {generate && !row.archived && row.source!==meeting && <label><input type="checkbox" checked={background.some(item=>item.id===row.id)} disabled={background.length>=6 && !background.some(item=>item.id===row.id)} onChange={event=>select(event.target.checked?[...background,row]:background.filter(item=>item.id!==row.id))}/> 带入</label>}

@@ -1,7 +1,12 @@
 import {test,expect} from 'bun:test';
-import {filterActions,type ActionRow} from '../../src/lib/action-board';
+import {filterActions,taskGroups,type ActionRow} from '../../src/lib/action-board';
 import {digestInput,parseFindings,authorizeTopic} from '../../src/lib/topic-ai';
 const row:ActionRow={id:1,kind:'task',topic:'a',name:'平台',body:'核对数据',owner:'顾言',due:'2026-12-16',source:null,date:null,title:null,revision:1,updated:'2026-12-10',pinned:false,archived:false};
+test('待办清单先列逾期与今天，排除已完成与决议',()=>{
+  const rows=[row,{...row,id:2,due:null},{...row,id:3,due:'2026-12-17'},{...row,id:4,due:'2026-12-20'},{...row,id:5,due:'2026-12-21'},{...row,id:6,archived:true},{...row,id:7,kind:'decision' as const}];
+  expect(taskGroups(rows,'2026-12-17').map(group=>group.items.map(item=>item.id))).toEqual([[1],[3],[4],[5],[2]]);
+});
+
 test('任务中心按专题和负责人过滤，归档不算逾期',()=>{
   const rows=[row,{...row,topic:'b',archived:true}];
   expect(filterActions(rows,'a','urgent','顾言','2026-12-17')).toEqual([row]);

@@ -11,7 +11,10 @@ import {Button} from '@/components/ui/button';
 import {Dialog,DialogTitle,DialogContent,DialogDescription} from '@/components/ui/dialog';
 import {groupMeetingsByTime,formatMeetingFullTime,parseMeetingDate} from '@/lib/meeting-time';
 import {ProjectDigest} from '@/components/ProjectDigest';
-import {brief,type Memory} from '@/lib/topic-memory';
+import type {Memory} from '@/lib/topic-memory';
+
+type LibraryPosition={query:string;source:string;filter:string;page:number;grid:boolean;top:number;left:number;expanded:string[]};
+let savedPosition:LibraryPosition|undefined;
 
 type Hit={id:string;matchContext:string};
 const control='rounded-lg border bg-background px-2 py-1.5 text-xs';
@@ -24,27 +27,33 @@ function ProjectBrief({topic}:{topic:string}) {
     const load=()=>{
       const token=++request;
       invoke<Memory[]>('topic_memory',{topic,change:null}).then(data=>{
-        if(request===token) setRows(brief(data??[]));
+        if(request===token) setRows(data??[]);
       }).catch(()=>{if(request===token)setRows([]);});
     };
-    load();window.addEventListener('topic-memory-changed',load);
-    return ()=>{request++;window.removeEventListener('topic-memory-changed',load);};
+    const saved=(event:Event)=>{
+      const detail=(event as CustomEvent<{topic:string;rows:Memory[]}>).detail;
+      if(detail.topic===topic && Array.isArray(detail.rows)){request++;setRows(detail.rows);}
+    };
+    load();window.addEventListener('topic-memory-changed',load);window.addEventListener('project-items-saved',saved);
+    return ()=>{request++;window.removeEventListener('topic-memory-changed',load);window.removeEventListener('project-items-saved',saved);};
   },[topic]);
-  return <ProjectDigest rows={rows}/>;
+  return <ProjectDigest rows={rows} topic={topic}/>;
 }
 
 export default function LibraryPage() {
   const router=useRouter();
   const {meetings,setCurrentMeeting,refetchMeetings}=useSidebar();
-  const browser=useTopicBrowser(()=>router.push('/'));
-  const {topics,links}=useLibrary();
-  const [query,setQuery]=useState('');
+  const [position]=useState(()=>typeof window!=='undefined' && !new URLSearchParams(location.search).has('import')?savedPosition:undefined);
+  const root=useRef<HTMLDivElement>(null);
+  const browser=useTopicBrowser(()=>router.push('/'),position?.filter);
+  const {topics,links,ready}=useLibrary();
+  const [query,setQuery]=useState(position?.query??'');
   const [hits,setHits]=useState<Map<string,string>>(new Map());
   const [searching,setSearching]=useState(false);
   const [failed,setFailed]=useState(false);
-  const [source,setSource]=useState('all');
-  const [grid,setGrid]=useState(false);
-  const [page,setPage]=useState(0);
+  const [source,setSource]=useState(position?.source??'all');
+  const [grid,setGrid]=useState(position?.grid??false);
+  const [page,setPage]=useState(position?.page??0);
   const [previews,setPreviews]=useState<Record<string,string>>({});
   const [action,setAction]=useState<{item:CurrentMeeting;remove:boolean}|null>(null);
   const [title,setTitle]=useState('');
@@ -60,11 +69,44 @@ export default function LibraryPage() {
   useEffect(()=>{
     const focus=()=>{search.current?.focus();search.current?.select();};
     if(new URLSearchParams(location.search).has('search')) focus();
-    try {setGrid(localStorage.getItem('shengjian.library.view')==='grid');} catch {}
+    if(!position)try {setGrid(localStorage.getItem('shengjian.library.view')==='grid');} catch {}
     window.addEventListener('focus-library-search',focus);
     return ()=>window.removeEventListener('focus-library-search',focus);
   },[]);
-  useEffect(()=>{setPage(0);},[keyword,source,browser.filter]);
+  const scope=JSON.stringify([keyword,source,browser.filter]);
+  const previousScope=useRef(scope);
+  const restoring=useRef(!!position);
+  useEffect(()=>{
+    if(scope!==previousScope.current){restoring.current=false;setPage(0);previousScope.current=scope;}
+  },[scope]);
+  useEffect(()=>{
+    if(!restoring.current||!position||!ready||searching||!meetings.length||!root.current)return;
+    const container=root.current;
+    const content=container.firstElementChild!;
+    const restore=()=>{
+      const strip=container.querySelector('[data-topic-strip]');
+      if(strip)strip.scrollLeft=position.left;
+      for(const detail of Array.from(container.querySelectorAll('details[data-library-section]'))){
+        if(position.expanded.includes(detail.getAttribute('data-library-section')!))detail.setAttribute('open','');
+      }
+      container.scrollTop=position.top;
+    };
+    const observer=new ResizeObserver(restore);
+    observer.observe(content);
+    const stop=()=>{restoring.current=false;observer.disconnect();};
+    const frame=requestAnimationFrame(restore);
+    const timeout=setTimeout(stop,1800);
+    const events=['pointerdown','wheel','keydown','touchstart'];
+    events.forEach(name=>container.addEventListener(name,stop));
+    return ()=>{clearTimeout(timeout);cancelAnimationFrame(frame);observer.disconnect();events.forEach(name=>container.removeEventListener(name,stop));};
+  },[position,ready,searching,meetings.length,ids]);
+  function rememberPosition(){
+    const container=root.current;
+    if(!container)return;
+    savedPosition={query,source,page:current,grid,filter:browser.filter,top:container.scrollTop,
+      left:container.querySelector('[data-topic-strip]')?.scrollLeft??0,
+      expanded:Array.from(container.querySelectorAll('details[open][data-library-section]'),item=>item.getAttribute('data-library-section')!)};
+  }
   useEffect(()=>{
     let live=true;
     setHits(new Map());setFailed(false);setSearching(!!keyword);
@@ -130,7 +172,7 @@ export default function LibraryPage() {
       </div>}
     </article>;
   }
-  return <div className="custom-scrollbar h-full min-w-0 overflow-y-auto"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8 lg:px-12 lg:py-9">
+  return <div ref={root} onClickCapture={rememberPosition} className="custom-scrollbar h-full min-w-0 overflow-y-auto"><div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8 lg:px-12 lg:py-9">
     <header className="flex flex-wrap items-center gap-3"><h1 className="mr-auto text-2xl font-semibold tracking-tight">笔记库</h1>
       <div>{browser.importer}</div><Button size="sm" onClick={()=>router.push('/')}>新会议</Button>
     </header>

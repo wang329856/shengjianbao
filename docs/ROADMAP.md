@@ -4,7 +4,7 @@
 
 ## 已发布
 
-以 [v0.16.1](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1) 为准。
+以 [v0.16.2](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.2) 为准。
 
 - **录制与导入**　可同时采集麦克风与电脑声音，也可以导入已有音频。
 - **转写与校对**　支持本地和联网转写、CAM++ 说话人分组、原文搜索、回听、修改和重新转写。
@@ -13,6 +13,12 @@
 - **专题与词表**　两级专题支持批量归类、模板和词库，百炼实时热词按次授权。
 - **回听与精校**　显示模型置信度或未评分标记。优化转写时可同时精校说话人，支持撤销最近一次优化。
 - **应用更新**　在「关于生煎包」检查 GitHub 稳定版，安装前验证文件大小、摘要和 Ed25519 签名。
+
+## v0.16.2 · Word 图文纪要与任务跟进
+
+新导入的 Word 纪要保留结构化排版与可用的内嵌图片。纪要和转写可返回进入笔记前的列表位置。项目概览支持原位处理事项，任务与决策优先呈现按期限分组的待办清单。
+
+不再从纪要用关键词规则生成记忆。主动提取由专题模型同时生成记忆和热词。正式生成纪要时由纪要模型一次返回正文及勾选的候选项，两项默认开启、可独立关闭。核对后才会写入专题及词库。
 
 ## v0.16.1 · 历史纪要编辑与模板样例追加
 
@@ -63,7 +69,9 @@
 
 ## English
 
-**Shipped through v0.16.1** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
+**Shipped through v0.16.2** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
+
+**In v0.16.2** — Import Word tables and embedded images, review memory and glossary suggestions alongside minutes, and edit tasks in the project overview.
 
 **Fixed in v0.16.1** — Reopen and edit imported minutes without a transcript. Add template examples in stages while keeping edits and the draft.
 

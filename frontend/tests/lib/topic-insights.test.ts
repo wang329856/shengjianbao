@@ -1,23 +1,40 @@
 import {expect,test} from 'bun:test';
-import {deadline,fromNotes,insights,recommendHistory,similar,summaryText,taskFields} from '../../src/lib/topic-insights';
+import {deadline,proposeItems,insights,recommendHistory,similar,summaryText} from '../../src/lib/topic-insights';
+import {aiCandidates} from '../../src/lib/topic-memory';
 import type {Memory} from '../../src/lib/topic-memory';
 
 const base:Memory={kind:'task',id:1,revision:1,source:'one',date:'2026-12-17',title:'试点',updated:'2026-12-17',pinned:false,archived:false,body:'顾言负责核对试点数据',owner:'顾言',due:'2026-12-18'};
 const decision:Memory={...base,id:2,owner:null,due:null,kind:'decision',body:'会议决定平台分批上线'};
 
-test('日期以会议当天为基准，推算跨年、星期、明确截止日期',()=>{
-  expect(taskFields('联调由顾言负责，下周三交付','2026-12-17')).toEqual({owner:'顾言',due:'2026-12-23'});
-  expect(taskFields('顾言负责，明天完成','2026-12-31').due).toBe('2027-01-01');
-  expect(taskFields('顾言负责，周五前完成','2026-12-17').due).toBe('2026-12-18');
-  expect(taskFields('负责人：顾言，截止日期：2026年2月30日','2026-01-01').due).toBeNull();
-  expect(taskFields('顾言负责升级 v1.2','2026-01-01').due).toBeNull();
-  expect(taskFields('负责人：顾言，截止日期：2026年12月21日')).toEqual({owner:'顾言',due:'2026-12-21'});
+test('只换算模型明确返回的日期，按会议当天处理跨年与相对日期',()=>{
+  const task=(deadlineText?:string,created_at?:string)=>proposeItems({id:'one',title:'联调',created_at},[
+    {kind:'task',body:'顾言负责，明天完成',quote:'顾言负责，明天完成',deadlineText},
+  ],[])[0];
+  expect(task('下周三','2026-12-17').due).toBe('2026-12-23');
+  expect(task('明天','2026-12-31').due).toBe('2027-01-01');
+  expect(task('周五前','2026-12-17').due).toBe('2026-12-18');
+  expect(task('2026年2月30日','2026-01-01').due).toBeNull();
+  expect(task(undefined,'2026-01-01')).toMatchObject({owner:null,due:null});
+  expect(task('2026年12月21日').due).toBe('2026-12-21');
+});
+
+test('模型为日期添加空格时保留原文证据，不接受改写的日期',()=>{
+  const source='顾言负责12月16日上线。';
+  const task={kind:'task',body:'提交上线',quote:'顾言负责12 月 16 日上线。',owner:'顾言',deadline:'12 月 16 日'};
+  expect(aiCandidates(JSON.stringify([task]),source,[])[0]).toMatchObject({quote:source,owner:'顾言',deadlineText:'12月16日'});
+  expect(aiCandidates(JSON.stringify([{...task,quote:'顾言负责12月17日上线。'}]),source,[])).toHaveLength(0);
 });
 
 test('同专题多份纪要去重，保留最新来源、表格字段和相似建议',()=>{
   const notes=[{id:'old',title:'首轮',created_at:'2026-12-16',text:'会议决定逐步开放。'},
     {id:'new',title:'第二轮',created_at:'2026-12-17',text:'会议决定逐步开放。\n顾言负责核对试点数据并反馈\n术语：星河平台、API\n|任务|负责人|截止日期|\n|---|---|---|\n|回归|王晓铭|下周一|'}];
-  const items=fromNotes(notes,[base]);
+  const decisionItem={kind:'decision',body:'逐步开放',quote:'会议决定逐步开放。'};
+  const response=JSON.stringify([decisionItem,
+    {kind:'task',body:'顾言负责核对试点数据并反馈',quote:'顾言负责核对试点数据并反馈',owner:'顾言'},
+    {kind:'task',body:'完成回归',quote:'|回归|王晓铭|下周一|',owner:'王晓铭',deadline:'下周一'},
+    ...['星河平台','API'].map(body=>({kind:'term',body,quote:'术语：星河平台、API'}))]);
+  const items=proposeItems(notes[1],aiCandidates(response,notes[1].text,[base]),[base]);
+  items.push(...proposeItems(notes[0],aiCandidates(response,notes[0].text,[base]),[base],items));
   expect(items.filter(item=>item.kind==='decision').map(item=>item.source)).toEqual(['new']);
   expect(items.find(item=>item.owner==='王晓铭')?.due).toBe('2026-12-21');
   expect(items.filter(item=>item.kind==='term').map(item=>item.body)).toEqual(['星河平台','API']);

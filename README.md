@@ -13,12 +13,12 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/Shengjian_0.16.1_x64-setup.exe"><strong>↓ 下载 Windows x64 安装包</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.2/Shengjian_0.16.2_x64-setup.exe"><strong>↓ 下载 Windows x64 安装包</strong></a>
   · <a href="#第一次使用">快速上手</a> · <a href="docs/中文使用指南.md">使用指南</a> · <a href="README.en.md">English</a><br>
-  <sub>v0.16.1 · 约 263 MiB · 无 Windows 发布者签名 · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1">版本说明与校验文件</a></sub>
+  <sub>v0.16.2 · 约 264 MiB · 无 Windows 发布者签名 · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.2">版本说明与校验文件</a></sub>
 </p>
 
-> **v0.16.1 · 修复历史纪要编辑和模板样例追加。** 已导入的笔记可直接打开编辑，无需重新导入。AI 提炼可分次添加最多 3 份样例，保留已修改的文字和草稿。[查看修复说明](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1)
+> **v0.16.2 · Word 图文纪要与待办跟进。** 导入 DOCX 时保留表格和支持的内嵌图片。生成纪要可同时提取记忆和热词，项目概览里能直接修改负责人和期限。[查看版本说明](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.2)
 
 ![周末市集碰头会演示，从开始录音、修改转写，到核对交稿时间并向小包记提问](docs/demo/overview.gif)
 
@@ -34,8 +34,8 @@
 
 阿青把菜单印好了吗？下次开会前，打开「周末市集」专题，就能看到这件事由谁负责、何时到期，还能回到当时的纪要核对原话。
 
-1. **把旧纪要放进笔记库。** 导入 DOCX、可搜索的 PDF、Markdown 或 TXT，也能粘贴正文。没有录音也可以开始。
-2. **核对后再记住。** 在专题内一次整理最多 20 份笔记。对照出处，确认决议、负责人和期限，再存为专题记忆。
+1. **把旧纪要放进笔记库。** 导入 DOCX、可搜索的 PDF、Markdown 或 TXT，也能粘贴正文。要补回旧版导入时遗漏的图片或排版，请从 Word 原件重新导入。
+2. **核对后再记住。** 生成纪要时默认同时提取记忆和热词，两项可分别关闭。旧笔记可在专题内一次选择最多 20 份交给模型提取。核对出处、负责人和期限后再保存。
 3. **跟进到下一场会。** 在「任务决策」跨专题查临期事项、改派或调期。下次从专题发起会议，先看会前简报，再决定哪些背景需要带入新纪要。
 
 | 笔记库 · 看项目进展和决议出处 | 任务决策 · 查期限、改派和完成 |
@@ -110,10 +110,10 @@ v0.11.4 及更早版本请手动安装。新版在「关于生煎包 → 检查�
 本版没有 Windows Authenticode 发布者签名，系统可能显示未知发布者。手动下载时只需 `.exe`，不必打开 `.sig`。在下载目录打开 PowerShell 运行：
 
 ```powershell
-Get-FileHash .\Shengjian_0.16.1_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.16.2_x64-setup.exe -Algorithm SHA256
 ```
 
-与同版本的 [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/SHA256SUMS.txt) 逐字比对，大小写不限。不一致时请勿运行。哈希可核对文件内容，不能验证发布者身份。
+与同版本的 [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.2/SHA256SUMS.txt) 逐字比对，大小写不限。不一致时请勿运行。哈希可核对文件内容，不能验证发布者身份。
 
 </details>
 
@@ -152,7 +152,7 @@ Get-FileHash .\Shengjian_0.16.1_x64-setup.exe -Algorithm SHA256
 | :--- | :--- | :--- |
 | 录音 | 本机处理，是否留存原声取决于录音设置 | 转写服务可能接收音频流、片段或完整录音 |
 | 转写、纪要与提问 | 在本机整理和生成 | 纪要或问答服务可能接收原文、背景、模板和问题 |
-| 专题记忆 | 本机筛选、匹配和回顾。导出的 JSON 是明文，不是完整备份 | 外部 AI 提取或简报需按次确认。新纪要默认不附带历史记忆，可单次选取最多 6 条 |
+| 专题记忆 | 候选保存在本机，确认后写入专题或词库。导出的 JSON 为明文 | 生成纪要时用同一次请求提取候选。主动提取旧笔记时只发送正文或节选，长文可能分段调用。历史背景按次选取，最多 6 条 |
 | 样例与模板 | 文件在本机解析，提炼前可检查文字 | 提炼、试写使用所选纪要模型。直接参考时，删掉文本框里的信息不会改动保留的 PDF 原件 |
 | 会中校对 | 使用选定的内置模型分批处理 | 授权后，外部模型可收到定稿、发言人、上批要点和词条对照，不随附录音 |
 | 说话人声纹特征 | CAM++ 在本机分组 | CAM++ 仍在本机运行，联网转写另行发送音频 |

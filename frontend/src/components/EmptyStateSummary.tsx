@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/tooltip';
 
 interface EmptyStateSummaryProps {
+  children?: React.ReactNode;
   onGenerate: () => void;
   hasModel: boolean;
   isGenerating?: boolean;
@@ -18,6 +19,7 @@ interface EmptyStateSummaryProps {
 }
 
 export function EmptyStateSummary({
+  children,
   onGenerate,
   hasModel,
   isGenerating = false,
@@ -72,6 +74,7 @@ export function EmptyStateSummary({
             )}
           </Tooltip>
         </TooltipProvider>
+        {children}
 
         {!hasModel && (
           <p className="mt-3 text-xs font-medium text-warning">

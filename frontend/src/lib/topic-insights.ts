@@ -1,5 +1,5 @@
 import {parseMeetingDate} from './meeting-time';
-import {identity,localCandidates,type Memory,type Candidate,type Entry} from './topic-memory';
+import {identity,type Memory,type Candidate,type Entry} from './topic-memory';
 import {hasVisibleSummaryContent} from './summary-content';
 
 export type SourceNote={id:string;title:string;created_at?:string};
@@ -38,14 +38,6 @@ function extractDue(text:string,base:string) {
   const offset='一二三四五六日'.indexOf(weekday[2].replace('天','日'))-(new Date(base+'T12:00:00').getDay()+6)%7;
   return plus(base,offset+(weekday[1]==='下'||(!weekday[1] && offset<0)?7:0));
 }
-export function taskFields(body:string,date?:string,quote=body) {
-  const owner=body.match(/由([\p{Script=Han}]{2,5})(?:负责|牵头|跟进)/u)?.[1]
-    ?? body.match(/(?:负责人|责任人|牵头人)[：:]\s*([^，,、；;。\s|]{2,30})/)?.[1]
-    ?? body.match(/(?:^|由|[，,：:\s])([\p{Script=Han}]{2,5}|[a-zA-Z]{2,20})(?:负责|牵头|跟进)/u)?.[1]?.replace(/^由/,'')
-    ?? body.match(/\|\s*([\p{Script=Han}]{2,4})\s*\|\s*(?=\d|下?周|明天)/u)?.[1];
-  const due=extractDue(quote.split(/截止(?:日期|时间)?[：:]?|最迟/).at(-1)!,dateLabel(date));
-  return {owner:owner && !/^(请|安排|尚未|需要|未定|待定)/.test(owner)?owner:null,due};
-}
 export function summaryText(value:unknown):string {
   if(!hasVisibleSummaryContent(value))return '';
   function flatten(item:unknown):string {
@@ -83,21 +75,13 @@ export function proposeItems(note:SourceNote,items:Candidate[],rows:Memory[],pri
   const existing=new Set([...rows,...prior].map(identity));
   for(const item of items){
     if(existing.has(identity(item)))continue;
-    const fields=item.kind==='task'?taskFields(item.body,note.created_at,item.quote):{};
+    const fields=item.kind==='task'?{owner:item.owner??null,due:item.deadlineText?extractDue(item.deadlineText,dateLabel(note.created_at)):null}:{};
     const matched=rows.find(row=>!row.archived && similar(item,row));
     const nearby=[...prior,...suggestions].find(candidate=>similar(item,candidate));
     suggestions.push({...item,...fields,source:note.id,title:note.title,similar:matched,nearby:nearby?.body});
     existing.add(identity(item));
   }
   return suggestions;
-}
-export function fromNotes(notes:(SourceNote & {text:string})[],rows:Memory[]) {
-  const result:Suggestion[]=[];
-  for(const note of [...notes].sort((left,right)=>time(right.created_at)-time(left.created_at))){
-    const items=localCandidates(note.text,[...rows,...result]);
-    result.push(...proposeItems(note,items,rows,result));
-  }
-  return result;
 }
 const time=(value?:string|null)=>parseMeetingDate(value)?.getTime()??0;
 const newest=(left:Memory,right:Memory)=>time(right.date||right.updated)-time(left.date||left.updated)||right.id-left.id;

@@ -821,7 +821,8 @@ mod tests {
             let user=messages[1]["content"].as_str().unwrap();
             assert!(user.contains("|事项|日期|") && user.contains("周五试运行"));
             assert!(!user.contains("JVBER"));
-            let response=json!({"choices":[{"message":{"content":"## 决定\n周五试运行"}}]}).to_string();
+            assert!(messages[0]["content"].as_str().unwrap().contains("SJ_NOTES"));
+            let response=json!({"choices":[{"message":{"content":"## 决定\n周五试运行\n<!--SJ_NOTES\n{\"memories\":[{\"kind\":\"decision\",\"body\":\"周五试运行\",\"quote\":\"决定周五试运行\"}],\"hotwords\":[]}\n-->"}}]}).to_string();
             let reply=format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",response.len(),response);
             stream.write_all(reply.as_bytes()).await.unwrap();
         });
@@ -829,10 +830,11 @@ mod tests {
         let template=crate::summary::templates::validate_and_parse_template(&raw.to_string()).unwrap();
         let summary=timeout(Duration::from_secs(5),generate_meeting_summary(
             &Client::new(),&LLMProvider::CustomOpenAI,"fixture","","本次决定周五试运行","","free_fixture",&template,
-            40000,None,Some(&endpoint),None,None,None,None,None,None,None,Some("zh"),None,SummaryDetail::Normal
+            40000,None,Some(&endpoint),None,None,None,None,None,None,None,Some("zh"),None,SummaryDetail::Normal,Default::default()
         )).await.unwrap().unwrap();
         server.await.unwrap();
         assert_eq!(summary.final_markdown,"## 决定\n周五试运行");
+        assert_eq!(summary.suggestions.unwrap()["memories"][0]["kind"], "decision");
     }
 
     #[tokio::test]

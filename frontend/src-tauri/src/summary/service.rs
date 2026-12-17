@@ -220,6 +220,7 @@ impl SummaryService {
         template: templates::Template,
         summary_language: Option<String>,
         detail: SummaryDetail,
+        extraction: super::processor::SummaryExtraction,
     ) {
         let start_time = Instant::now();
         info!(
@@ -407,6 +408,7 @@ impl SummaryService {
             summary_language.as_deref(),
             detected_summary_language.as_deref(),
             detail,
+            extraction,
         )
         .await;
 
@@ -418,7 +420,7 @@ impl SummaryService {
                     "✓ Successfully processed {} chunks for meeting_id: {}. Duration: {:.2}s",
                     generated.successful_chunk_count, meeting_id, duration
                 );
-                let result_json = match build_summary_result_json(
+                let mut result_json = match build_summary_result_json(
                     &generated.final_markdown,
                     generated.generation_language,
                     detail,
@@ -432,6 +434,10 @@ impl SummaryService {
                     }
                 };
 
+                if let Some(mut suggestions) = generated.suggestions {
+                    suggestions["model"] = serde_json::json!(model_name);
+                    result_json["topic_suggestions"] = suggestions;
+                }
                 match SummaryProcessesRepository::update_process_completed(
                     &pool,
                     &meeting_id,
