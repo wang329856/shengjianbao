@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
-import { listen } from '@tauri-apps/api/event';
-import { CheckCircle2, Cpu, Download, Sparkles } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ModelSetup } from './ModelSetup';
+import { Cpu, Download, Sparkles } from 'lucide-react';
 import { useOnboarding } from '@/contexts/OnboardingContext';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/BrandMark';
@@ -16,232 +15,25 @@ import {
 } from '@/components/design-system/ScrollStory';
 import { toast } from 'sonner';
 
-const WHISPER_MODEL = 'large-v3-turbo';
-const QWEN_CPU_MODEL = 'qwen3-asr:0.6b';
-
-type DownloadState = {
-  status: 'idle' | 'downloading' | 'completed' | 'error';
-  progress: number;
-  detail: string;
-};
-
-const IDLE: DownloadState = { status: 'idle', progress: 0, detail: '' };
-
 export function ChineseWelcome({ onComplete }: { onComplete: () => void }) {
   const { databaseExists, completeOnboarding } = useOnboarding();
   const [busy, setBusy] = useState(false);
-  const [whisper, setWhisper] = useState<DownloadState>(IDLE);
-  const [qwen, setQwen] = useState<DownloadState>(IDLE);
-  const [preferred, setPreferred] = useState<'whisper' | 'qwen' | null>(null);
-  const [qwenModel, setQwenModel] = useState(QWEN_CPU_MODEL);
-  const [gpuChecked, setGpuChecked] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [selection, setSelection] = useState<{asr?: string; summary?: string}>({});
   const scrollRef = useRef<HTMLDivElement>(null);
   const isScrolled = useScrolledContainer(scrollRef);
 
-  useEffect(() => {
-    void invoke<{ available: boolean }>('qwen_asr_gpu_status')
-      .then((status) => {
-        if (status.available) setQwenModel('qwen3-asr:0.6b-gpu');
-      })
-      .catch(() => {})
-      .finally(() => setGpuChecked(true));
-  }, []);
-
-  useEffect(() => {
-    let disposeWhisper: (() => void) | undefined;
-    let disposeQwen: (() => void) | undefined;
-    let active = true;
-
-    void (async () => {
-      const stopWhisper = await listen<{ modelName: string; progress: number }>(
-        'model-download-progress',
-        (event) => {
-          if (event.payload.modelName !== WHISPER_MODEL) return;
-          setWhisper({
-            status: 'downloading',
-            progress: event.payload.progress,
-            detail: '正在下载 Whisper…',
-          });
-        }
-      );
-      const completeWhisper = await listen<{ modelName: string }>(
-        'model-download-complete',
-        (event) => {
-          if (event.payload.modelName !== WHISPER_MODEL) return;
-          setWhisper({ status: 'completed', progress: 100, detail: 'Whisper 已就绪' });
-          setPreferred('whisper');
-        }
-      );
-      const failWhisper = await listen<{ modelName: string; error: string }>(
-        'model-download-error',
-        (event) => {
-          if (event.payload.modelName !== WHISPER_MODEL) return;
-          setWhisper({ status: 'error', progress: 0, detail: event.payload.error });
-        }
-      );
-      const stopQwen = await listen<{
-        model: string;
-        progress: number;
-        downloaded_mb: number;
-        total_mb: number;
-        speed_mbps: number;
-        status: string;
-        error?: string;
-      }>('qwen-asr-download-progress', (event) => {
-        if (event.payload.model !== qwenModel) return;
-        if (event.payload.status === 'completed') {
-          setQwen({ status: 'completed', progress: 100, detail: 'Qwen3-ASR 已就绪' });
-          setPreferred('qwen');
-        } else if (event.payload.status === 'error') {
-          setQwen({
-            status: 'error',
-            progress: 0,
-            detail: event.payload.error ?? '下载失败',
-          });
-        } else if (event.payload.status === 'cancelled') {
-          setQwen({ status: 'idle', progress: 0, detail: '已取消，断点已保留' });
-        } else {
-          setQwen({
-            status: 'downloading',
-            progress: event.payload.progress,
-            detail:
-              event.payload.status === 'preparing'
-                ? `正在准备 GPU 模型… ${event.payload.progress}%`
-                : `${event.payload.downloaded_mb.toFixed(1)} / ${event.payload.total_mb.toFixed(1)} MiB${
-                    event.payload.speed_mbps > 0
-                      ? ` · ${event.payload.speed_mbps.toFixed(1)} MiB/s`
-                      : ''
-                  }`,
-          });
-        }
-      });
-
-      if (active) {
-        disposeWhisper = () => {
-          stopWhisper();
-          completeWhisper();
-          failWhisper();
-        };
-        disposeQwen = () => {
-          stopQwen();
-        };
-      } else {
-        stopWhisper();
-        completeWhisper();
-        failWhisper();
-        stopQwen();
-      }
-    })();
-
-    return () => {
-      active = false;
-      disposeWhisper?.();
-      disposeQwen?.();
-    };
-  }, [qwenModel]);
-
-  const downloadWhisper = async () => {
-    setWhisper({ status: 'downloading', progress: 0, detail: '正在准备…' });
-    try {
-      await invoke('whisper_init');
-      await invoke('whisper_download_model', { modelName: WHISPER_MODEL });
-    } catch (error) {
-      setWhisper({ status: 'error', progress: 0, detail: String(error) });
-    }
-  };
-
-  const downloadQwen = async () => {
-    setQwen({ status: 'downloading', progress: 0, detail: '正在准备…' });
-    try {
-      await invoke('qwen_asr_download_model', { modelName: qwenModel });
-    } catch (error) {
-      setQwen({ status: 'error', progress: 0, detail: String(error) });
-    }
-  };
-
-  const start = async () => {
+  const start = async (route = '/settings?tab=transcription') => {
     setBusy(true);
     try {
-      await completeOnboarding();
-      if (preferred === 'qwen') {
-        await invoke('api_save_transcript_config', {
-          provider: 'qwen',
-          model: qwenModel,
-          apiKey: null,
-        });
-      } else if (preferred === 'whisper') {
-        await invoke('api_save_transcript_config', {
-          provider: 'localWhisper',
-          model: WHISPER_MODEL,
-          apiKey: null,
-        });
-      }
-      sessionStorage.setItem('openChineseSettings', '1');
+      await completeOnboarding(selection.asr, selection.summary);
+      sessionStorage.setItem('openChineseSettings', route);
       onComplete();
     } catch (error) {
       toast.error('初始化失败', { description: String(error) });
       setBusy(false);
     }
   };
-
-  const renderDownload = (
-    title: string,
-    subtitle: string,
-    badge: string,
-    state: DownloadState,
-    action: () => void,
-    disabled: boolean
-  ) => (
-    <BentoCard className="flex flex-col justify-between p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">
-            {badge}
-          </span>
-          <p className="mt-2 font-semibold text-foreground">{title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
-        </div>
-        {state.status === 'completed' ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            已就绪
-          </span>
-        ) : (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={state.status === 'downloading' || disabled}
-            onClick={action}
-            className="shrink-0 gap-1.5"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {state.status === 'downloading'
-              ? '下载中…'
-              : state.status === 'error'
-                ? '重试'
-                : '下载'}
-          </Button>
-        )}
-      </div>
-
-      {(state.status === 'downloading' || state.status === 'completed') && (
-        <div className="mt-4">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-300"
-              style={{ width: `${state.progress}%` }}
-            />
-          </div>
-          <p className="mt-1.5 text-xs text-muted-foreground">{state.detail}</p>
-        </div>
-      )}
-      {state.status === 'error' && (
-        <p role="alert" className="mt-3 break-all text-xs font-medium text-destructive">
-          {state.detail}
-        </p>
-      )}
-    </BentoCard>
-  );
 
   return (
     <div className="ambient-canvas flex h-screen flex-col overflow-hidden">
@@ -258,16 +50,14 @@ export function ChineseWelcome({ onComplete }: { onComplete: () => void }) {
           </div>
           <Button
             size="sm"
-            disabled={!databaseExists || busy}
+            disabled={!databaseExists || busy || downloading}
             onClick={() => void start()}
           >
             {busy
               ? '正在初始化…'
               : !databaseExists
                 ? '准备数据库中…'
-                : preferred
-                  ? '进入设置'
-                  : '稍后下载'}
+                : '跳过引导'}
           </Button>
         </div>
         <ScrollProgressBar containerRef={scrollRef} />
@@ -293,7 +83,7 @@ export function ChineseWelcome({ onComplete }: { onComplete: () => void }) {
                     我叫小包记，陪你记下这场会
                   </h1>
                   <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    记录会议、访谈与课堂，回听原声，校对文字，再整理成结构化中文纪要。先选一个本地转写模型与顺眼的外观主题，之后也可以随时一键切换百炼联网模式。
+                    记录会议、访谈与课堂，回听原声，校对文字，再整理成结构化中文纪要。我们会在本机检测配置，优先推荐适合中文会议的模型。也可以不下载，直接配置联网服务。
                   </p>
                 </div>
                 <img
@@ -304,26 +94,7 @@ export function ChineseWelcome({ onComplete }: { onComplete: () => void }) {
                 />
               </div>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {renderDownload(
-                  qwenModel.endsWith('-gpu') ? '本机 Qwen · NVIDIA GPU' : '本机 Qwen · CPU 兼容',
-                  qwenModel.endsWith('-gpu')
-                    ? '免 Python，约 1.8 GiB 下载，支持 CUDA / FP16 与边说边显示实时预览'
-                    : '免 Python，约 941 MiB，CPU / int8 离线中文识别',
-                  qwenModel.endsWith('-gpu') ? '推荐 · GPU 加速' : '中文优先',
-                  qwen,
-                  () => void downloadQwen(),
-                  !databaseExists || !gpuChecked
-                )}
-                {renderDownload(
-                  '本机 Whisper',
-                  '桌面内置多语种识别引擎，约 1.5 GiB，适合中英混合与多语种会议',
-                  '多语种通用',
-                  whisper,
-                  () => void downloadWhisper(),
-                  !databaseExists
-                )}
-              </div>
+              <ModelSetup firstRun disabled={!databaseExists || busy} onPending={setDownloading} onSelection={setSelection} proceed={start} />
             </BentoCard>
           </ScrollReveal>
 
@@ -384,12 +155,12 @@ export function ChineseWelcome({ onComplete }: { onComplete: () => void }) {
               <div className="flex items-start gap-3">
                 <Cpu className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  也可以先跳过，进入应用后随时在「设置 → 转写」下载。录音前请告知参会者，并确认麦克风与系统声音权限。
+                  也可以先跳过，进入应用后随时在「设置 → 语音转写」下载。录音前请告知参会者，并确认麦克风与系统声音权限。
                 </p>
               </div>
               <Button
                 size="lg"
-                disabled={!databaseExists || busy}
+                disabled={!databaseExists || busy || downloading}
                 onClick={() => void start()}
                 className="w-full shrink-0 rounded-full px-6 sm:w-auto"
               >
@@ -397,9 +168,7 @@ export function ChineseWelcome({ onComplete }: { onComplete: () => void }) {
                   ? '正在初始化…'
                   : !databaseExists
                     ? '正在准备本地数据库…'
-                    : preferred
-                      ? '使用已下载模型并进入设置'
-                      : '稍后下载，进入设置'}
+                    : '进入设置'}
               </Button>
             </BentoCard>
           </ScrollReveal>

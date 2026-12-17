@@ -55,7 +55,7 @@ async function pdfText(bytes:Uint8Array) {
   } finally {await task.destroy();}
 }
 
-export async function readSample(file:File):Promise<Sample> {
+export async function readSample(file:File,purpose:'template'|'minutes'='template'):Promise<Sample> {
   if (file.size>6*1024*1024) throw Error('单个文件最多 6 MiB');
   const bytes=new Uint8Array(await file.arrayBuffer());
   const extension=file.name.split('.').pop()?.toLowerCase();
@@ -63,14 +63,17 @@ export async function readSample(file:File):Promise<Sample> {
   let pdf:string|undefined;
   if (extension==='pdf') {
     text=await pdfText(bytes);
-    const parts:string[]=[];
-    for (let offset=0;offset<bytes.length;offset+=8192) parts.push(String.fromCharCode(...bytes.subarray(offset,offset+8192)));
-    pdf=btoa(parts.join(''));
+    if (purpose==='template') {
+      const parts:string[]=[];
+      for (let offset=0;offset<bytes.length;offset+=8192) parts.push(String.fromCharCode(...bytes.subarray(offset,offset+8192)));
+      pdf=btoa(parts.join(''));
+    }
   } else if (extension==='docx') text=wordText(bytes);
   else if (['txt','md','markdown'].includes(extension??'')) text=decode(bytes);
   else throw Error('支持 DOCX、PDF、Markdown 和 TXT');
   if (!text.trim() && !pdf) throw Error('没有可读正文，请检查文件');
-  if (text.length>32000) throw Error('单份正文超过 32000 字，请截取代表性章节');
+  if (purpose==='minutes' && text.length>100000) throw Error('单份纪要超过 10 万字，请分开导入');
+  if (purpose==='template' && text.length>32000) throw Error('单份正文超过 32000 字，请截取代表性章节');
   return {name:file.name,text:text.trim(),pdf};
 }
 

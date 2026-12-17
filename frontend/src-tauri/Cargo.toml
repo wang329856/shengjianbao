@@ -1,6 +1,6 @@
 [package]
 name = "shengjian"
-version = "0.15.0"
+version = "0.16.0"
 description = "生煎包 - 小包记陪你记下每场好会"
 authors = ["Sujith S"]
 license = "MIT"

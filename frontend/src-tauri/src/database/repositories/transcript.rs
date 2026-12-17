@@ -115,9 +115,15 @@ impl TranscriptsRepository {
             "SELECT m.id, m.title, t.transcript, t.timestamp
              FROM meetings m
              JOIN transcripts t ON m.id = t.meeting_id
-             WHERE LOWER(t.transcript) LIKE ?",
+             WHERE LOWER(t.transcript) LIKE ?
+             UNION ALL
+             SELECT m.id, m.title, json_extract(s.result, '$.markdown'), m.created_at
+             FROM meetings m JOIN summary_processes s ON m.id = s.meeting_id
+             WHERE m.id LIKE 'minutes-%' AND CASE WHEN json_valid(s.result)
+               THEN instr(lower(json_extract(s.result, '$.markdown')), ?) > 0 ELSE 0 END",
         )
         .bind(&search_query)
+        .bind(query.to_lowercase())
         .fetch_all(pool)
         .await?;
 
@@ -144,8 +150,10 @@ impl TranscriptsRepository {
 
         match transcript_lower.find(&query_lower) {
             Some(match_index) => {
-                let start_index = match_index.saturating_sub(100);
-                let end_index = (match_index + query.len() + 100).min(transcript.len());
+                let mut start_index = match_index.saturating_sub(100).min(transcript.len());
+                let mut end_index = (match_index + query.len() + 100).min(transcript.len());
+                while !transcript.is_char_boundary(start_index) { start_index -= 1; }
+                while !transcript.is_char_boundary(end_index) { end_index += 1; }
 
                 let mut context = String::new();
                 if start_index > 0 {

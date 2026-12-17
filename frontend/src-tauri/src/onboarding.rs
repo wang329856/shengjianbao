@@ -168,10 +168,41 @@ pub async fn reset_onboarding_status_cmd<R: Runtime>(
 }
 
 #[tauri::command]
+pub async fn onboarding_hardware() -> Result<serde_json::Value, String> {
+    tokio::task::spawn_blocking(|| {
+        use sysinfo::{CpuRefreshKind, MemoryRefreshKind, RefreshKind, System};
+        let system = System::new_with_specifics(
+            RefreshKind::new()
+                .with_cpu(CpuRefreshKind::everything())
+                .with_memory(MemoryRefreshKind::everything()),
+        );
+        let ram_gb = system.total_memory() / (1024 * 1024 * 1024);
+        serde_json::json!({
+            "ramMb": system.total_memory() / (1024 * 1024),
+            "cores": system.physical_core_count(),
+            "summary": crate::summary::summary_engine::commands::recommend_summary_model(
+                cfg!(target_os = "macos"), ram_gb,
+            ),
+        })
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
+fn onboarding_transcript(requested: Option<&str>) -> (&'static str, &'static str) {
+    if requested == Some("large-v3-turbo") {
+        return ("localWhisper", "large-v3-turbo");
+    }
+    let model = requested.and_then(crate::qwen_models::catalog::find_spec);
+    ("qwen", model.map_or("qwen3-asr:0.6b", |spec| spec.id))
+}
+
+#[tauri::command]
 pub async fn complete_onboarding<R: Runtime>(
     app: AppHandle<R>,
     state: tauri::State<'_, AppState>,
     model: String,
+    transcript_model: Option<String>,
 ) -> Result<(), String> {
     info!("Completing onboarding with builtin-ai model: {}", model);
 
@@ -191,16 +222,16 @@ pub async fn complete_onboarding<R: Runtime>(
     }
     info!("Saved builtin-ai model config: model={}", model);
 
-    // Chinese onboarding defaults to multilingual Whisper; download models in settings.
+    let (provider, transcript) = onboarding_transcript(transcript_model.as_deref());
     if let Err(e) = SettingsRepository::save_transcript_config(
         pool,
-        "localWhisper",
-        crate::config::DEFAULT_WHISPER_MODEL,
+        provider,
+        transcript,
     ).await {
         error!("Failed to save transcription model config: {}", e);
         return Err(format!("Failed to save transcription model config: {}", e));
     }
-    info!("Saved transcription model config: provider=localWhisper, model={}", crate::config::DEFAULT_WHISPER_MODEL);
+    info!("Saved transcription model config: provider={provider}, model={transcript}");
 
     // Step 2: Only NOW mark onboarding as complete (after DB operations succeed)
     let mut status = load_onboarding_status(&app)
@@ -224,6 +255,21 @@ pub async fn complete_onboarding<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn onboarding_defaults_to_chinese_and_preserves_explicit_selection() {
+        assert_eq!(onboarding_transcript(None), ("qwen", "qwen3-asr:0.6b"));
+        assert_eq!(onboarding_transcript(Some("unknown")), onboarding_transcript(None));
+        assert_eq!(onboarding_transcript(Some("qwen3-asr:1.7b-gpu")), ("qwen", "qwen3-asr:1.7b-gpu"));
+        assert_eq!(onboarding_transcript(Some("large-v3-turbo")), ("localWhisper", "large-v3-turbo"));
+    }
+
+    #[tokio::test]
+    async fn onboarding_detects_memory_and_selects_summary() {
+        let profile = onboarding_hardware().await.unwrap();
+        assert!(profile["ramMb"].as_u64().unwrap() > 0);
+        assert!(profile["summary"].as_str().unwrap().starts_with("qwen3.5:"));
+    }
 
     #[test]
     fn onboarding_status_deserializes_without_selected_summary_model() {

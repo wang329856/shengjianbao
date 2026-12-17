@@ -37,6 +37,7 @@ pub(crate) use perf_trace;
 // Declare audio module
 pub mod api;
 mod notebooks;
+mod topic_memory;
 mod updates;
 pub mod audio;
 pub mod config;
@@ -636,6 +637,8 @@ pub fn run() {
             audio::transcription::diarization::diarize_meeting,
             audio::retranscription::optimization_snapshot,
             notebooks::notebooks,
+            topic_memory::topic_memory,
+            notebooks::library_previews,
             audio::review_audio::replay_recent,
             notebooks::meeting_review,
             updates::check_release,
@@ -786,6 +789,7 @@ pub fn run() {
             summary::commands::api_process_transcript,
             summary::commands::api_get_summary,
             summary::commands::api_save_meeting_summary,
+            summary::commands::import_minutes,
             summary::commands::api_get_meeting_summary_language,
             summary::commands::api_save_meeting_summary_language,
             summary::commands::api_get_meeting_detected_summary_language,
@@ -870,6 +874,7 @@ pub fn run() {
             onboarding::get_onboarding_status,
             onboarding::save_onboarding_status_cmd,
             onboarding::reset_onboarding_status_cmd,
+            onboarding::onboarding_hardware,
             onboarding::complete_onboarding,
             // System settings commands
             #[cfg(target_os = "macos")]

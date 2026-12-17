@@ -33,7 +33,7 @@ export default function Home() {
   const { status, isStopping, isProcessing } = recordingState;
 
   const { hasMicrophone, hasSystemAudio } = usePermissionCheck();
-  const { setIsMeetingActive, isCollapsed: sidebarCollapsed, refetchMeetings } = useSidebar();
+  const { setIsMeetingActive, refetchMeetings } = useSidebar();
   const { modals, messages, modelSelectorTab, showModal, hideModal } = useModalState(transcriptModelConfig);
   const { isRecordingDisabled, setIsRecordingDisabled } = useRecordingStateSync(
     isRecording,
@@ -228,7 +228,6 @@ export default function Home() {
             status === RecordingStatus.PROCESSING_TRANSCRIPTS && !recordingState.isRecording
           }
           isSaving={status === RecordingStatus.SAVING}
-          sidebarCollapsed={sidebarCollapsed}
         />
       </div>
     </div>

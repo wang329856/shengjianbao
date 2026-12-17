@@ -55,6 +55,7 @@ function writeStoredSummaryCollapsed(collapsed: boolean): void {
 export type MeetingDetailsTab = 'transcript' | 'summary';
 
 interface MeetingDetailsSplitViewProps {
+  minutesOnly?: boolean;
   transcript: ReactNode;
   summary: ReactNode | ((controls: { isCollapsed: boolean; toggleCollapse: () => void }) => ReactNode);
   activeTab: MeetingDetailsTab;
@@ -64,6 +65,7 @@ interface MeetingDetailsSplitViewProps {
 }
 
 export function MeetingDetailsSplitView({
+  minutesOnly = false,
   transcript,
   summary,
   activeTab,
@@ -148,11 +150,13 @@ export function MeetingDetailsSplitView({
     ? { role: 'region' as const, 'aria-label': 'Summary', tabIndex: -1 }
     : {};
 
-  const desktopCollapsed = isDesktop && isSummaryCollapsed;
+  const desktopCollapsed = !minutesOnly && isDesktop && isSummaryCollapsed;
   const renderedSummary =
     typeof summary === 'function'
       ? summary({ isCollapsed: desktopCollapsed, toggleCollapse: toggleSummaryCollapse })
       : summary;
+
+  if (minutesOnly) return <section aria-label="历史纪要" className="flex min-h-0 min-w-0 flex-1">{renderedSummary}</section>;
 
   return (
     <Tabs

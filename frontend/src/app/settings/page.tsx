@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   AudioWaveform,
   Mic,
-  Palette,
+  Palette, Bot, Files, Database,
   Sparkles,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -18,7 +18,11 @@ import { useConfig } from '@/contexts/ConfigContext';
 import { useTranscriptionModeSwitch } from '@/hooks/useTranscriptionModeSwitch';
 import { ScrollProgressBar, useScrolledContainer } from '@/components/design-system/ScrollStory';
 
-type SettingsSectionId = 'transcription' | 'summary' | 'recording' | 'general';
+import {TemplateManager} from '@/components/TemplateManager';
+import {AssistantSettings} from '@/components/AssistantSettings';
+import {DataSettings} from '@/components/DataSettings';
+
+type SettingsSectionId = 'templates' | 'assistant' | 'data' | 'transcription' | 'summary' | 'recording' | 'general';
 
 interface SettingsNavItem {
   id: SettingsSectionId;
@@ -50,6 +54,9 @@ const NAV_ITEMS: SettingsNavItem[] = [
     group: 'core',
     icon: Mic,
   },
+  {id:'templates',label:'模板中心',description:'导入、提炼和管理纪要模板',group:'core',icon:Files},
+  {id:'assistant',label:'智能助手',description:'悬浮小助手与专题模型',group:'system',icon:Bot},
+  {id:'data',label:'数据管理',description:'本机数据、目录与导出',group:'system',icon:Database},
   {
     id: 'general',
     label: '通用与外观',
@@ -64,6 +71,7 @@ function resolveSectionFromQuery(tab: string | null): {
   highlightBeta: boolean;
 } {
   switch (tab) {
+    case 'templates':case 'assistant':case 'data':return {section:tab,highlightBeta:false};
     case 'Transcriptionmodels':
     case 'transcription':
       return { section: 'transcription', highlightBeta: false };
@@ -90,9 +98,13 @@ export default function SettingsPage() {
 
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('transcription');
   const [highlightBeta, setHighlightBeta] = useState(false);
+  const [initialMode, setInitialMode] = useState<'local' | 'online'>();
 
   useEffect(() => {
-    const tab = new URLSearchParams(window.location.search).get('tab');
+    const query = new URLSearchParams(window.location.search);
+    const tab = query.get('tab');
+    const mode = query.get('mode');
+    if (mode === 'online' || mode === 'local') setInitialMode(mode);
     const resolved = resolveSectionFromQuery(tab);
     setActiveSection(resolved.section);
     setHighlightBeta(resolved.highlightBeta);
@@ -128,7 +140,7 @@ export default function SettingsPage() {
     if (item.id === 'recording') {
       return '设备与录音文件';
     }
-    return '外观、通知与实验';
+    return item.description;
   };
 
   const renderNavGroup = (group: 'core' | 'system', heading: string) => (
@@ -197,7 +209,7 @@ export default function SettingsPage() {
             <div>
               <h1 className="text-xl font-bold tracking-tight text-foreground">设置</h1>
               <p className="text-xs text-muted-foreground">
-                按中文会议使用流程整理：先选转写与纪要，再微调设备与外观
+                会议配置、模板、智能助手与本机数据
               </p>
             </div>
           </div>
@@ -257,12 +269,16 @@ export default function SettingsPage() {
               {activeSection === 'transcription' && (
                 <div className="bento-tile p-5 sm:p-6">
                   <TranscriptSettings
+                    initialMode={initialMode}
                     transcriptModelConfig={transcriptModelConfig}
                     setTranscriptModelConfig={setTranscriptModelConfig}
                   />
                 </div>
               )}
 
+              {activeSection === 'templates' && <TemplateManager/>}
+              {activeSection === 'assistant' && <AssistantSettings/>}
+              {activeSection === 'data' && <DataSettings/>}
               {activeSection === 'summary' && <SummaryModelSettings />}
 
               {activeSection === 'recording' && (

@@ -25,7 +25,7 @@ import { ImportAudioDialog, ImportDropOverlay } from '@/components/ImportAudio'
 import { ImportDialogProvider } from '@/contexts/ImportDialogContext'
 import { ThemeProvider, useTheme } from '@/contexts/ThemeContext'
 import { isAudioExtension, getAudioFormatsDisplayList } from '@/constants/audioFormats'
-import { XiaojianCompanion } from '@/components/mascot/XiaojianCompanion'
+import { AssistantHost } from '@/components/AssistantSettings'
 
 
 function ThemedToaster() {
@@ -89,9 +89,10 @@ export default function RootLayout({
 
   useEffect(() => {
     if (localStorage.getItem('summaryLanguageDefault') === null) localStorage.setItem('summaryLanguageDefault', 'zh');
-    if (sessionStorage.getItem('openChineseSettings') === '1') {
+    const destination = sessionStorage.getItem('openChineseSettings');
+    if (destination) {
       sessionStorage.removeItem('openChineseSettings');
-      window.location.assign('/settings?tab=transcription');
+      window.location.assign(destination.startsWith('/settings?tab=') ? destination : '/settings?tab=transcription');
     }
     document.title = '生煎包';
     // Check onboarding status first
@@ -274,7 +275,7 @@ export default function RootLayout({
                                 <div className="flex h-screen w-screen overflow-hidden">
                                   <Sidebar />
                                   <MainContent>{children}</MainContent>
-                                  <XiaojianCompanion />
+                                  <AssistantHost />
                                 </div>
                               )}
                               {/* Import audio overlay and dialog */}

@@ -85,6 +85,68 @@ enum MeetingFolderResolution {
     NoFolder,
 }
 
+#[derive(Deserialize)]
+pub struct Minutes {
+    title: String,
+    date: DateTime<Utc>,
+    markdown: String,
+    topic: Option<String>,
+}
+
+#[tauri::command]
+pub async fn import_minutes(state: tauri::State<'_, AppState>, notes: Vec<Minutes>) -> Result<Vec<String>, String> {
+    store_minutes(state.db_manager.pool(), notes).await.map_err(|error| error.to_string())
+}
+
+async fn store_minutes(pool: &sqlx::SqlitePool, notes: Vec<Minutes>) -> anyhow::Result<Vec<String>> {
+    anyhow::ensure!((1..=12).contains(&notes.len()), "每次导入 1 至 12 份纪要");
+    let mut transaction = pool.begin().await?;
+    let mut ids = Vec::new();
+    for note in notes {
+        let title = note.title.trim();
+        anyhow::ensure!((1..=160).contains(&title.chars().count()), "请填写 1 至 160 字标题");
+        anyhow::ensure!(note.markdown.chars().count() <= 100000 && !note.markdown.contains('\0'), "纪要过长或包含无效字符");
+        let data = serde_json::json!({"markdown":note.markdown});
+        anyhow::ensure!(summary_is_renderable(&data), "正文为空或含有模型思考标记，请检查：{}", title);
+        let id = format!("minutes-{}", uuid::Uuid::new_v4());
+        let now = Utc::now();
+        sqlx::query("INSERT INTO meetings(id,title,created_at,updated_at) VALUES(?,?,?,?)")
+            .bind(&id).bind(title).bind(note.date).bind(now).execute(&mut *transaction).await?;
+        sqlx::query("INSERT INTO summary_processes(meeting_id,status,created_at,updated_at,result) VALUES(?,'completed',?,?,?)")
+            .bind(&id).bind(now).bind(now).bind(data.to_string()).execute(&mut *transaction).await?;
+        if let Some(topic) = note.topic {
+            sqlx::query("INSERT INTO meeting_topics(meeting,topic) VALUES(?,?)")
+                .bind(&id).bind(topic).execute(&mut *transaction).await?;
+        }
+        ids.push(id);
+    }
+    transaction.commit().await?;
+    Ok(ids)
+}
+
+#[tokio::test]
+async fn import_minutes_without_transcripts() {
+    use crate::database::repositories::transcript::TranscriptsRepository;
+    let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+    sqlx::migrate!("./migrations").run(&pool).await.unwrap();
+    sqlx::query("INSERT INTO notebook_topics(id,name) VALUES('project','项目')").execute(&pool).await.unwrap();
+    let note = |topic:&str| Minutes {title:"旧纪要".into(),date:Utc::now(),markdown:format!("{}经研究决定试运行{}", "记录".repeat(60), "议题".repeat(50)),topic:Some(topic.into())};
+    assert!(store_minutes(&pool,vec![note("project"),note("missing")]).await.is_err());
+    assert!(MeetingsRepository::get_meetings(&pool).await.unwrap().is_empty());
+    let ids = store_minutes(&pool,vec![note("project")]).await.unwrap();
+    let id = &ids[0];
+    let meeting = MeetingsRepository::get_meeting(&pool,id).await.unwrap().unwrap();
+    assert!(meeting.transcripts.is_empty());
+    assert_eq!(sqlx::query_scalar::<_, String>("SELECT topic FROM meeting_topics WHERE meeting=?").bind(id).fetch_one(&pool).await.unwrap(),"project");
+    assert_eq!(TranscriptsRepository::search_transcripts(&pool,"试运行").await.unwrap().len(),1);
+    let updated = serde_json::json!({"markdown":"新标题内容"});
+    assert!(SummaryProcessesRepository::update_meeting_summary(&pool,id,&updated).await.unwrap());
+    assert!(TranscriptsRepository::search_transcripts(&pool,"试运行").await.unwrap().is_empty());
+    assert_eq!(TranscriptsRepository::search_transcripts(&pool,"新标题").await.unwrap().len(),1);
+    assert!(MeetingsRepository::delete_meeting(&pool,id).await.unwrap());
+    assert!(TranscriptsRepository::search_transcripts(&pool,"新标题").await.unwrap().is_empty());
+}
+
 /// Saves a meeting summary (Native SQLx implementation)
 ///
 /// Expected format: { "markdown": "...", "summary_json": [...BlockNote blocks...] }

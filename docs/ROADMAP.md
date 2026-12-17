@@ -4,7 +4,7 @@
 
 ## 已发布
 
-以 [v0.15.0](https://github.com/wang329856/shengjianbao/releases/tag/v0.15.0) 为准。
+以 [v0.16.0](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.0) 为准。
 
 - **录制与导入**　可同时采集麦克风与电脑声音，也可以导入已有音频。
 - **转写与校对**　支持本地和联网转写、CAM++ 说话人分组、原文搜索、回听、修改和重新转写。
@@ -14,9 +14,19 @@
 - **回听与精校**　显示模型置信度或未评分标记。优化转写时可同时精校说话人，支持撤销最近一次优化。
 - **应用更新**　在「关于生煎包」检查 GitHub 稳定版，安装前验证文件大小、摘要和 Ed25519 签名。
 
+## v0.16.0 · 专题记忆、会前回顾与任务跟进
+
+固定菜单中的「笔记库」打开完整主页面，支持按时间浏览、连续卡片、正文搜索和批量整理。选中专题后可回顾已确认的决议、待办和待确认事项。导入历史纪要无需录音，支持 DOCX、可搜索 PDF、Markdown、TXT 和粘贴文字。
+
+进入专题可查看项目概览、按会议日期排列的重要节点、到期工作及建议议题。选定专题后可查看会前简报。导入时按专题名和词库推荐归类，可在专题内一次分析最多 20 份笔记。打开纪要会自动在本机筛选记忆和推荐相关背景，按需另行调用 AI 提取。待办可校正负责人和推算日期；合并相似项会归档旧记录。人名术语可随确认写入专题词库。
+
+专题记忆仅从用户确认的候选或手动输入积累。默认不引用历史记忆，可在生成前逐项选择本次背景。跨会议问答不在本版范围内。
+
+任务与决策支持跨专题跟进、改派、调期、完成和恢复。专题记忆、项目概览与会前回顾可按需调用「设置 → 智能助手」选择的内置模型或当前纪要服务。模板中心与数据管理有独立入口。
+
 ## v0.15.0 · 自由模板与会中校对
 
-**自由模板**　在「设置 → 智能纪要 → 模板中心」导入 DOCX、PDF、MD 或 TXT。可直接参考一份样例、用一至三份样例提炼可编辑的 Markdown，或只描述要求来创建。使用已保存会议试写不会覆盖正式纪要。手选优先于专题和全局默认。保留旧版固定章节与 JSON 交换。
+**自由模板**　在「设置 → 模板中心」导入 DOCX、PDF、MD 或 TXT。可直接参考一份样例、用一至三份样例提炼可编辑的 Markdown，或只描述要求来创建。使用已保存会议试写不会覆盖正式纪要。手选优先于专题和全局默认。保留旧版固定章节与 JSON 交换。
 
 **长篇提炼**　智能、精简、深度、仅格式四种偏好；合并同类占位表格行，检查雷同段落及历史事实。按需自动精炼一次（可关闭），也可用自然语言改稿、切回上一稿。模板的建议字数不限制正式纪要的篇幅。
 
@@ -49,9 +59,11 @@
 
 ## English
 
-**Shipped through v0.15.0** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
+**Shipped through v0.16.0** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
 
-**New in v0.15.0** — Import DOCX, PDF, Markdown or text. Generate an editable template from examples, use a direct reference, or write Markdown from scratch. Trial runs do not overwrite saved minutes. Preview meeting, topic and global terms before recording. Opt in separately for Bailian hotwords and incremental drafts and review.
+**New in v0.16.0** — Import past minutes without audio. Confirm topic memories against source notes, review a briefing before recording and follow up on tasks across topics. New minutes exclude past memories by default.
+
+**In v0.15.0** — Import DOCX, PDF, Markdown or text. Generate an editable template from examples, use a direct reference, or write Markdown from scratch. Trial runs do not overwrite saved minutes. Preview meeting, topic and global terms before recording. Opt in separately for Bailian hotwords and incremental drafts and review.
 
 **One dot per segment** — The dot shows transcription confidence when available, otherwise AI review risk with a reason, or a hollow gray circle if neither is available. AI risk is not a confidence percentage.
 

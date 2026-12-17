@@ -199,6 +199,7 @@ export default function PageContent({
     >
       <div className="flex flex-1 min-w-0 overflow-hidden">
         <MeetingDetailsSplitView
+          minutesOnly={meeting.id.startsWith('minutes-')}
           activeTab={activeTab}
           isSummaryLoading={
             summaryGeneration.summaryStatus === 'processing' ||
@@ -263,7 +264,7 @@ export default function PageContent({
               onTemplateSelect={templates.handleTemplateSelection}
               isModelConfigLoading={isModelConfigLoading || !detailReady}
               onOpenModelSettings={handleRegisterModalOpen}
-              onCollapseSummary={toggleCollapse}
+              onCollapseSummary={meeting.id.startsWith('minutes-')?undefined:toggleCollapse}
             />
           )}
         />

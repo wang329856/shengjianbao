@@ -7,6 +7,8 @@ const root = fs.realpathSync(path.resolve(__dirname, '..'));
 const version = require('../frontend/package.json').version;
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Unexpected version');
 const reviewedMedia = {
+  'docs/screenshots/topic-overview.png': '9880aeb15d702d90ef3e8fd43ab0f0ed435e8ef00d002fd47120842b5d9d3721',
+  'docs/screenshots/tasks.png': '821b241b22e38bd5ca736d139b17d5ba589111cee238ad3d34f90d5d461527a5',
   'docs/screenshots/ai-summary.png': '874591b69d12a9e0d21983ebc3d6b5350b2377f42af8c68c799bd39e30dcc39e',
   'docs/screenshots/home.png': '1530d3d136a59a7ba322f77c07c484b3c702f34d9c3d7310b6bb2578bea42f73',
   'docs/screenshots/live-transcription.png': '7cedb507a5654b355e602c9d2c67429ec017d32eb5ba35740f112ca61aaa7532',

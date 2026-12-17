@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Sparkles, Wand2 } from 'lucide-react';
 import { ModelConfig, ModelSettingsModal } from '@/components/ModelSettingsModal';
 import { SummaryLanguageSettings } from '@/components/SummaryLanguageSettings';
-import { TemplateManager } from '@/components/TemplateManager';
+
 import { Switch } from './ui/switch';
 import { useConfig } from '@/contexts/ConfigContext';
 import { BentoCard } from '@/components/design-system/BentoGrid';
@@ -142,8 +142,7 @@ export function SummaryModelSettings({ refetchTrigger }: SummaryModelSettingsPro
         </div>
       </BentoCard>
 
-      {/* 3. Custom Summary Templates (Edit / Import / Export) */}
-      <TemplateManager />
+
 
       {/* 4. Summary Output Language */}
       <SummaryLanguageSettings />

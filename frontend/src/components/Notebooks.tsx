@@ -9,6 +9,9 @@ import { glossary, parseTerm, preferTerm, splitTerms, supportsBailianWord } from
 import { matchTopic } from '@/lib/meeting-review';
 import { beginReview } from '@/services/reviewStore';
 import { GlossaryPreview, WordCounts } from './GlossaryPreview';
+import { TopicMemory } from './TopicMemory';
+import { useSidebar } from './Sidebar/SidebarProvider';
+import { ImportMinutes } from './ImportMinutes';
 
 type Topic = { id:string; name:string; parent:string|null; template:string; words:string };
 type Library = { topics:Topic[]; links:Record<string,string>; global:string; automatic:boolean };
@@ -56,6 +59,7 @@ export function SessionHints({endpoint='',recent}:{endpoint?:string;recent?:stri
   const [open,show] = useState(false);
   useEffect(()=>{if(state.authorized && state.authorized!==endpoint) publish({authorized:''});},[endpoint]);
   return <>{last && <button className="max-w-40 truncate text-xs text-primary" onClick={()=>publish({recording:last.id})}>沿用上次 · {last.name}</button>}
+    {topic && <TopicMemory topic={topic} recap remember={rememberWord}/>}
     <button className="flex flex-wrap items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium hover:bg-secondary" onClick={()=>show(true)}>智能词库 <WordCounts list={list}/>{enabled && <span className="text-primary">{library.authorized?'百炼已授权':'百炼未授权'}</span>}</button>
     <Dialog open={open} onOpenChange={show}><DialogContent className="max-h-[86vh] max-w-xl grid-cols-[minmax(0,1fr)] overflow-y-auto"><DialogTitle>本次会议 · 智能词库</DialogTitle><DialogDescription>选专题即可带入常用词。临时用词只填一次，录音后可在校对面板继续使用。点 × 仅在本场排除。</DialogDescription>
       <TopicPicker/>
@@ -97,6 +101,20 @@ function subscribe(notify:()=>void) {
 export function useLibrary() { return useSyncExternalStore(subscribe,()=>state,()=>empty); }
 export function pendingTopic(kind:'recording'|'importing') { return state[kind]; }
 const unfiled='__unfiled__';
+export async function syncWords(topicId:string,terms:string[]) {
+  return update(()=>{
+    const topic=state.topics.find(item=>item.id===topicId);
+    if(!topic) throw Error('专题不存在');
+    const known=new Set(glossary('',topic.words,state.global).words.map(word=>word.toLowerCase()));
+    const added=terms.filter(word=>{
+      if(known.has(word.toLowerCase()) || !parseTerm(word) || /[,，、\n→]/.test(word))return false;
+      known.add(word.toLowerCase());return true;
+    });
+    const words=[topic.words,...added].filter(Boolean).join('\n');
+    if(glossary(words,'','').omitted.length || words.length>2000)throw Error('词库已满，记忆已保存，词库未修改');
+    return {action:'Save',topic:{...topic,words}};
+  });
+}
 export async function rememberWord(topicId:string, word:string) {
   const saved=await update(()=>{
     const topic=state.topics.find(item=>item.id===topicId);
@@ -138,7 +156,7 @@ function Options({topics,automatic=false}:{topics:Topic[];automatic?:boolean}) {
 }
 export function TopicPicker({meeting,kind='recording',disabled=false}:{meeting?:string;kind?:'recording'|'importing';disabled?:boolean}) {
   const library = useLibrary();
-  return <label className="inline-flex items-center gap-1 rounded-lg border bg-background px-2 py-1 text-xs" title="专题可在左侧会议笔记库创建">
+  return <label className="inline-flex items-center gap-1 rounded-lg border bg-background px-2 py-1 text-xs" title="专题可在笔记库创建">
     <Folder size={14}/>专题<select aria-label="本次会议专题" disabled={disabled} className="max-w-32 bg-background" value={meeting ? library.links[meeting] ?? '' : library[kind]} onChange={event=>{
       const id = event.target.value;
       if (meeting) void update({action:'Assign',meetings:[meeting],id}); else publish({[kind]:id});
@@ -146,6 +164,8 @@ export function TopicPicker({meeting,kind='recording',disabled=false}:{meeting?:
   </label>;
 }
 export function useTopicBrowser(start:()=>void) {
+  const {meetings}=useSidebar();
+  const [imported,setImported]=useState<string[]>([]);
   const {topics,links,global,automatic} = useLibrary();
   const [prefs,setPrefs]=useState<{words:string;automatic:boolean;scope:string;initial:string}|null>(null);
   const [query,search]=useState('');
@@ -165,20 +185,23 @@ export function useTopicBrowser(start:()=>void) {
     if (meetings.length && await update({action:'Assign',meetings,id})) {select(null);toast.success(`已整理 ${meetings.length} 场会议`);}
   };
   const field = 'block w-full rounded-md border bg-background px-2 py-1.5 text-sm';
-  const panel = <div className="mb-2 space-y-1 border-b pb-2 text-xs">
-    <div className="flex items-center gap-2"><strong className="mr-auto">专题</strong>
+  const importer = <>
+    <ImportMinutes topics={ordered(topics)} current={current?.id??''} refresh={async (scope,ids)=>{await update();choose(scope);select(null);setImported(ids);}}/>
+  </>;
+  const panel = <div className="space-y-3 text-sm">
+    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
       <button onClick={()=>{search('');setPrefs({words:global,automatic,scope:'',initial:global});}}>智能词库</button>
       <button onClick={()=>select(selected ? null : [])}>{selected ? '取消' : '批量'}</button>
-      {current && <button title="管理专题" onClick={()=>edit(current)}><Settings2 size={15}/></button>}
-      <button title="新建专题" onClick={()=>edit({id:crypto.randomUUID(),name:'',parent:current && !current.parent ? current.id : null,template:'',words:''})}><FolderPlus size={16}/></button>
+      {current && <button className="flex items-center gap-1" title="管理专题" onClick={()=>edit(current)}><Settings2 size={15}/>管理专题</button>}
+      <button className="flex items-center gap-1 text-primary" title="新建专题" onClick={()=>edit({id:crypto.randomUUID(),name:'',parent:current && !current.parent ? current.id : null,template:'',words:''})}><FolderPlus size={16}/>新建专题</button>
     </div>
-    <div className="max-h-36 overflow-auto">
-      {[{id:'*',name:'全部会议',parent:null},{id:'',name:'未归类',parent:null},...ordered(topics)].map(topic=><button key={topic.id} className={`flex w-full items-center gap-1 truncate rounded p-1 text-left hover:bg-secondary ${topic.parent?'pl-5':''} ${filter===topic.id?'bg-accent font-medium text-primary':''}`} onClick={()=>choose(topic.id)} onDragOver={event=>event.preventDefault()} onDrop={event=>{
+    <div className="flex gap-1.5 overflow-x-auto pb-1">
+      {[{id:'*',name:'全部笔记',parent:null},{id:'',name:'未归类',parent:null},...ordered(topics)].map(topic=><button key={topic.id} aria-pressed={filter===topic.id} className={'flex max-w-64 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors '+(filter===topic.id?'border-primary/20 bg-primary/10 font-semibold text-primary':'border-transparent bg-muted/50 hover:bg-secondary')} onClick={()=>{choose(topic.id);select(null);}} onDragOver={event=>event.preventDefault()} onDrop={event=>{
         event.preventDefault();const meeting = event.dataTransfer.getData('application/x-meeting');
         if (meeting && topic.id!=='*') void move([meeting],topic.id);
-      }}><Folder size={13}/><span className="truncate">{topic.name}</span></button>)}
+      }}><Folder size={13}/><span className="truncate">{topic.parent && topics.find(parent=>parent.id===topic.parent)?.name+' / '}{topic.name}</span></button>)}
     </div>
-    {current && <button className="text-primary" onClick={()=>{publish({recording:current.id});start();}}>在此专题记录会议 →</button>}
+    {current && <div className="flex flex-wrap items-center gap-2"><TopicMemory topic={current} remember={rememberWord} notes={meetings.filter(item=>links[item.id]===current.id)} selected={selected} imported={imported} onImported={()=>setImported([])} syncWords={syncWords}/><button className="text-primary" onClick={()=>{publish({recording:current.id});start();}}>在此专题记录会议 →</button></div>}
     {selected && <select className={field} disabled={!selected.length} value="-" onChange={event=>void move(selected,event.target.value)}><option disabled value="-">将 {selected.length} 场会议移至…</option><Options topics={topics}/></select>}
     <Dialog open={!!prefs} onOpenChange={open=>{if(!open)setPrefs(null);}}><DialogContent className="max-h-[85vh] max-w-xl grid-cols-[minmax(0,1fr)] overflow-y-auto">
       <DialogTitle>智能词库与归类</DialogTitle>
@@ -200,8 +223,8 @@ export function useTopicBrowser(start:()=>void) {
           return topic?{action:'Save',topic:{...topic,words:prefs.words}}:{action:'Preferences',words:prefs.words,automatic:prefs.automatic};
         }))setPrefs(null);}}>保存</Button></>}
     </DialogContent></Dialog>
-    <Dialog open={editing} onOpenChange={open=>{if(!open) edit(null);}}><DialogContent>
-      <DialogTitle>会议专题</DialogTitle><DialogDescription>专题只整理笔记，不移动录音。删除后会议回到未归类，子专题保留。</DialogDescription>
+    <Dialog open={editing} onOpenChange={open=>{if(!open) edit(null);}}><DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogTitle>会议专题</DialogTitle><DialogDescription>专题只整理笔记，不移动录音。删除后永久清除本专题记忆，会议回到未归类，子专题保留。</DialogDescription>
       {draft && <form className="space-y-3 text-sm" onSubmit={async event=>{
         event.preventDefault();
         if(await update(removing ? {action:'Remove',id:draft.id} : {action:'Save',topic:draft})) {choose(removing?'*':draft.id);edit(null);}
@@ -215,5 +238,5 @@ export function useTopicBrowser(start:()=>void) {
       </form>}
     </DialogContent></Dialog>
   </div>;
-  return {match,panel,selected,toggle:(id:string)=>select(previous=>previous?.includes(id)?previous.filter(item=>item!==id):[...(previous??[]),id])};
+  return {match,panel,importer,current,filter,reset:()=>{choose('*');select(null);},selected,toggle:(id:string)=>select(previous=>previous?.includes(id)?previous.filter(item=>item!==id):[...(previous??[]),id])};
 }

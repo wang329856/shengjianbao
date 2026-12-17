@@ -31,6 +31,10 @@ import {
 } from '@/lib/summary-language-preferences';
 import { hasVisibleSummaryContent } from '@/lib/summary-content';
 import { formatMeetingFullTime } from '@/lib/meeting-time';
+import {rememberWord,TopicPicker,useLibrary} from '../Notebooks';
+import {summaryText} from '@/lib/topic-insights';
+import {syncWords} from '../Notebooks';
+import {TopicMemory} from '../TopicMemory';
 import { ScrollProgressBar, useScrolledContainer } from '@/components/design-system/ScrollStory';
 
 interface SummaryPanelProps {
@@ -233,6 +237,8 @@ export function SummaryPanel({
 
   const isSummaryLoading = summaryStatus === 'processing' || summaryStatus === 'summarizing' || summaryStatus === 'regenerating';
   const hasSummary = hasVisibleSummaryContent(aiSummary);
+  const library=useLibrary();
+  const topic=library.topics.find(item=>item.id===library.links[meeting.id]);
   const [canUndo, setCanUndo] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [restoredVersion, setRestoredVersion] = useState(0);
@@ -316,6 +322,7 @@ export function SummaryPanel({
         <div className="px-4 py-3">
           <div className="flex w-full min-w-0 items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
+              {meeting.id.startsWith('minutes-') && <><span className="max-w-full truncate text-sm font-medium">{meetingTitle}</span><TopicPicker meeting={meeting.id}/></>}
               <div className="min-w-0 max-w-full">
                 <SummaryGeneratorButtonGroup
                   detailLevel={detailLevel}
@@ -338,6 +345,12 @@ export function SummaryPanel({
                 />
               </div>
 
+              {topic && !isSummaryLoading && <TopicMemory topic={topic} meeting={meeting.id} remember={rememberWord} syncWords={syncWords}
+                date={meeting.created_at} title={meeting.title} summary={hasSummary && !isSummaryDirty?summaryText(aiSummary):''}
+                transcript={transcripts.map(segment=>segment.text).join('\n')}
+                model={modelConfig.provider+':'+modelConfig.model}
+                read={hasSummary?async()=>await summaryRef.current?.getMarkdown()??'':undefined}
+                generate={!isModelConfigLoading && transcripts.length?context=>generateAfterSave(()=>onGenerateSummary([customPrompt,context].filter(Boolean).join('\n'))):undefined}/>}
               {canUndo && !isSummaryLoading && <Button variant="outline" size="sm" disabled={restoring || isSaving || isSummaryDirty} title={isSummaryDirty ? '请先保存当前修改' : '恢复上一次保存的纪要'} onClick={() => setConfirmRestoreOpen(true)}>恢复上一版纪要</Button>}
               {hasSummary && !isSummaryLoading && (
                 <div className="flex-shrink-0">
@@ -367,7 +380,7 @@ export function SummaryPanel({
           {recordedTimeLabel && (
             <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
               <Clock className="h-3 w-3 opacity-75" aria-hidden="true" />
-              <span>记录时间：{recordedTimeLabel}</span>
+              <span>{meeting.id.startsWith('minutes-')?'历史纪要 · '+new Date(meeting.created_at).toLocaleDateString()+' · 无录音':'记录时间：'+recordedTimeLabel}</span>
             </div>
           )}
         </div>

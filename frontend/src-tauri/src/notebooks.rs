@@ -2,6 +2,22 @@ use crate::state::AppState;
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, SqlitePool};
 
+#[tauri::command]
+pub async fn library_previews(state: tauri::State<'_, AppState>, ids: Vec<String>) -> Result<std::collections::HashMap<String,String>,String> {
+    if ids.is_empty() { return Ok(Default::default()); }
+    if ids.len()>60 { return Err("每页最多预览 60 条笔记".into()); }
+    let mut query = sqlx::QueryBuilder::<sqlx::Sqlite>::new(
+        "SELECT m.id, COALESCE(CASE WHEN json_valid(s.result) THEN substr(json_extract(s.result,'$.markdown'),1,240) END,
+        (SELECT substr(t.transcript,1,240) FROM transcripts t WHERE t.meeting_id=m.id ORDER BY t.segment_order,t.id LIMIT 1), '')
+        FROM meetings m LEFT JOIN summary_processes s ON s.meeting_id=m.id WHERE m.id IN ("
+    );
+    query.push_bind(&ids[0]);
+    for id in &ids[1..] { query.push(",").push_bind(id); }
+    query.push(")");
+    let rows:Vec<(String,String)>=query.build_query_as().fetch_all(state.db_manager.pool()).await.map_err(|error|error.to_string())?;
+    Ok(rows.into_iter().collect())
+}
+
 #[derive(Serialize, Deserialize, FromRow)]
 pub struct Topic {
     id: String,

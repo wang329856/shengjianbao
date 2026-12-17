@@ -3,7 +3,6 @@
 interface StatusOverlaysProps {
   isProcessing: boolean;
   isSaving: boolean;
-  sidebarCollapsed: boolean;
 }
 
 interface StatusOverlayProps {

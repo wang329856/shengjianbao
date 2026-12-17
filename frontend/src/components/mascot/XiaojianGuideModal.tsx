@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { ModelSetup } from '@/components/onboarding/ModelSetup';
 
 export const XIAOJIAN_GUIDE_SEEN_KEY = 'shengjian.xiaojian.guideSeen.v1';
 
@@ -30,12 +31,10 @@ const GUIDE_STEPS: GuideStep[] = [
     id: 'welcome',
     image: '/mascot/guide/welcome.png',
     badge: '1 / 4 · 认识小包记',
-    title: '你好，我是「生煎包」的小助手小包记',
+    title: '先选一种适合你的会议记录方式',
     speech: '我叫小包记，陪你记下这场会。',
     description:
-      '支持本地离线与云端百炼联网一键切换：敏感内部会议用离线保隐私，常规会议切百炼实时转写零负载。点我悬浮球随时可以展开环绕快捷操作，也可以把我拖到屏幕任何角落！',
-    actionLabel: '去配置本地 / 联网转写',
-    actionRoute: '/settings?tab=transcription',
+      '本机检测不会上传设备信息。敏感会议建议离线；想用百炼，可分别设置联网转写与智能纪要。',
   },
   {
     id: 'audio-check',
@@ -66,7 +65,9 @@ const GUIDE_STEPS: GuideStep[] = [
     title: '点句回听原声，右侧纪要栏随心收放',
     speech: '点一句，就能听回这一段。',
     description:
-      '在左侧「会议笔记库」里按日期时间快速找回任意会议。点击转写句即可从原声位置回听、直接修订文字或按 Alt+Enter 分段；右侧 AI 纪要栏也支持一键收起，专注阅读原文。',
+      '打开「笔记库」，按专题回顾决议和待办，也可以导入没有录音的历史纪要。有录音的会议可点击转写句回听原声，直接修订文字或按 Alt+Enter 分段。',
+    actionLabel: '打开笔记库',
+    actionRoute: '/library',
   },
 ];
 
@@ -111,7 +112,7 @@ export function XiaojianGuideModal({ open, onOpenChange }: XiaojianGuideModalPro
         }
       }}
     >
-      <DialogContent className="sm:max-w-[540px] overflow-hidden p-0">
+      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto p-0">
         <div className="bg-gradient-to-b from-accent/65 via-accent/25 to-transparent px-6 pt-6 pb-4">
           <DialogHeader className="text-left">
             <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
@@ -126,7 +127,7 @@ export function XiaojianGuideModal({ open, onOpenChange }: XiaojianGuideModalPro
             </DialogDescription>
           </DialogHeader>
 
-          <div className="mt-4 flex flex-col items-center">
+          {!isFirst && <div className="mt-4 flex flex-col items-center">
             <div className="relative flex h-48 w-48 items-end justify-center">
               <img
                 src={step.image}
@@ -138,11 +139,16 @@ export function XiaojianGuideModal({ open, onOpenChange }: XiaojianGuideModalPro
             <div className="mt-1 rounded-full border border-primary/25 bg-card/90 px-4 py-1.5 text-xs font-semibold text-foreground shadow-sm">
               “{step.speech}”
             </div>
-          </div>
+          </div>}
         </div>
 
         <div className="space-y-4 px-6 pb-6 pt-2">
           <p className="text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+          {open && isFirst && <ModelSetup proceed={route => {
+            markSeenAndClose();
+            if (window.location.pathname === '/settings') window.location.assign(route);
+            else router.push(route);
+          }} />}
 
           {step.actionLabel && (
             <div>

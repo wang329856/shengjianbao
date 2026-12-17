@@ -122,7 +122,7 @@ export function TranscriptPanel({
   const { activeMode, activeModelLabel, meetingApiConfig } = useTranscriptionModeSwitch();
   const { isRecording, isPaused } = useRecordingState();
   const { checkPermissions, isChecking, hasSystemAudio, hasMicrophone } = usePermissionCheck();
-  const { meetings, isCollapsed, toggleCollapse, setCurrentMeeting } = useSidebar();
+  const { meetings, setCurrentMeeting } = useSidebar();
   const { openImportDialog } = useImportDialog();
   const isLinux = useIsLinux();
 
@@ -267,10 +267,10 @@ export function TranscriptPanel({
                         生煎包 · 小包记中文会议助手
                       </span>
                       <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                        把每次交谈，变成清晰有条理的记录
+                        开始一场会议
                       </h2>
                       <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
-                        点击下方悬浮录制坞即可一键开录或切换本地/联网模式；历史录音可直接导入转写，也支持直连本机 CLI Agent 整理纪要。
+                        选择专题，回顾上次进展。录音前请确认设备状态并告知参会者。
                       </p>
                     </div>
                     <img
@@ -282,6 +282,9 @@ export function TranscriptPanel({
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                    <Button disabled={isRecordingDisabled || !onStartRecording || (!hasMicrophone && !hasSystemAudio && !isLinux)} onClick={()=>onStartRecording?.()}>开始会议</Button>
+                    <Button variant="outline" onClick={()=>router.push('/actions')}>跟进任务与决策</Button>
+                    <Button variant="outline" onClick={()=>router.push('/library?import=1')}>导入历史纪要</Button>
                     {betaFeatures.importAndRetranscribe && (
                       <Button
                         size="default"
@@ -401,13 +404,13 @@ export function TranscriptPanel({
                         共 {meetings.length} 场
                       </span>
                     </div>
-                    {meetings.length > 0 && isCollapsed && (
+                    {meetings.length > 0 && (
                       <button
                         type="button"
-                        onClick={toggleCollapse}
+                        onClick={()=>router.push('/library')}
                         className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-accent/70"
                       >
-                        展开全部笔记库
+                        打开笔记库
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     )}
@@ -447,7 +450,7 @@ export function TranscriptPanel({
                     <div className="rounded-xl border border-dashed border-border/70 bg-secondary/25 px-4 py-6 text-center">
                       <p className="text-sm font-medium text-foreground">还没有保存的会议记录</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        点击底部悬浮录制坞开始录音，结束后会自动归档至左侧「会议笔记库」。
+                        点击底部悬浮录制坞开始录音，结束后会自动归档至「笔记库」。
                       </p>
                     </div>
                   )}

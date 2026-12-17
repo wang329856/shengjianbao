@@ -13,16 +13,16 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.15.0/Shengjian_0.15.0_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.0/Shengjian_0.16.0_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
   · <a href="#your-first-meeting">Quick start</a> · <a href="docs/中文使用指南.md">Guide (中文)</a> · <a href="README.md">简体中文</a><br>
-  <sub>v0.15.0 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.15.0">Release notes and checksums</a></sub>
+  <sub>v0.16.0 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.0">Release notes and checksums</a></sub>
 </p>
 
-> **v0.15.0 · Write minutes in your team’s style.** Turn up to three examples into a template and try it on another meeting without overwriting saved minutes. On v0.12.1, use 关于生煎包 → 检查更新.
+> **v0.16.0 · Pick up where the last meeting ended.** [Import past minutes and track follow-ups](#what-still-needs-doing). On v0.15.0, use 关于生煎包 → 检查更新.
 
 ![A weekend market team records a conversation, corrects a sentence, checks a deadline and asks the assistant a question](docs/demo/overview.gif)
 
-<p align="center"><sub>The 20-second demo and screenshots show the v0.11.4 frontend. Fictional conversation, simulated transcripts and AI responses, silent playback. Timing and accuracy are illustrative.</sub></p>
+<p align="center"><sub>Topic and task screenshots show v0.16.0. The 20-second demo and other screenshots show the v0.11.4 frontend. Fictional conversation, simulated transcripts and AI responses, silent playback. Timing and accuracy are illustrative.</sub></p>
 
 ## Was the menu due at ten or eleven?
 
@@ -30,9 +30,21 @@ Xiaomai offers to send the menu at ten on Friday. At **00:24**, A-Qing suggests 
 
 > **Friday’s action list** · Xiaomai sends the final menu by **11 a.m.** with the vegetarian option clearly marked. A-Qing prints it that afternoon and brings two signs.
 
-### Meeting again next week?
+### What still needs doing?
 
-Open 设置 → 智能纪要 → 模板中心. No samples? Describe what you need: **“Start with decisions, then list tasks, owners and deadlines in a table. Mark missing deadlines as unconfirmed.”**
+Did A-Qing print the menus? Open the market topic before the next meeting to check the owner, deadline and original notes.
+
+1. **Bring in past minutes.** In 笔记库, import DOCX, searchable PDF, Markdown or TXT, or paste text. No recording needed.
+2. **Check the source.** Review up to 20 notes in one topic. Confirm decisions, owners and deadlines before saving them to topic memory.
+3. **Follow up.** Use 任务决策 to find due tasks across topics, reassign them or change a deadline. Start the next meeting from the topic to review the briefing.
+
+| Topic overview and timeline | Tasks and decisions |
+| :---: | :---: |
+| [![Review decisions in context](docs/screenshots/topic-overview.png)](docs/screenshots/topic-overview.png) | [![Check overdue work](docs/screenshots/tasks.png)](docs/screenshots/tasks.png) |
+
+### Need the same format every week?
+
+Open 设置 → 模板中心. No samples? Describe what you need: **“Start with decisions, then list tasks, owners and deadlines in a table. Mark missing deadlines as unconfirmed.”**
 
 | What you need | Where to start |
 | :--- | :--- |
@@ -42,7 +54,7 @@ Open 设置 → 智能纪要 → 模板中心. No samples? Describe what you nee
 
 ### From names to review notes
 
-1. **Group the series.** In 会议笔记库 create a topic and subtopic, move several meetings at once and choose a template. Deleting a topic keeps the meetings and audio.
+1. **Group the series.** In 笔记库 create a topic and subtopic, move several meetings at once and choose a template. Deleting a topic keeps the meetings and audio.
 2. **Check names before the call.** Preview meeting, topic and global terms in 智能词库. Approve Bailian hotwords and AI review separately. New terms do not change a Bailian stream already in progress.
 3. **Review as you go.** Opt in to 实时纪要与校对 for each meeting. Pause recording to replay short segments from the last three minutes. Accept or dismiss suggestions individually. Live drafts stay separate from final minutes.
 4. **Keep your minutes.** Choose 优化转写 to replace the transcript and optionally refine speakers on this PC. Existing minutes stay unchanged. Only the last run can be undone, so back up subsequent edits first.
@@ -81,6 +93,8 @@ Open 设置 → 智能纪要 → 模板中心. No samples? Describe what you nee
 
 ## Your first meeting
 
+The first-run guide recommends models for your hardware. Reopen it from 小包记 → 新手引导.
+
 1. **Install the app.** Download the `.exe` above or find it under [Releases](https://github.com/wang329856/shengjianbao/releases). The source archives are for developers. CAM++ is bundled. Speech and summary models require additional downloads and storage.
 2. **Choose speech recognition.** Open 设置 → 语音转写. Start with **Qwen3-ASR 0.6B CPU**, download it and select 测试. On a compatible NVIDIA computer, install the optional CUDA 12 components in settings and test the GPU model.
 3. **Choose a summary model.** Under 设置 → 智能纪要, download and test a built-in model or turn off automatic summaries. For cloud processing, configure [Bailian transcription](docs/bailian-meeting-asr.md) and the summary provider separately.
@@ -96,10 +110,10 @@ Install manually from v0.11.4 or earlier. Then use 关于生煎包 → 检查更
 The update signature is not a Windows Authenticode signature. Windows may show an unknown publisher. For manual installation download the `.exe`; you do not need to open the `.sig`. In PowerShell, from your download folder, run:
 
 ```powershell
-Get-FileHash .\Shengjian_0.15.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.16.0_x64-setup.exe -Algorithm SHA256
 ```
 
-Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.15.0/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
+Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.0/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
 
 </details>
 
@@ -138,6 +152,7 @@ These are starting points from the model picker. Available memory, drivers and o
 | :--- | :--- |
 | Audio | Local retention depends on recording settings. Cloud transcription may send a stream, chunks or an entire file. |
 | Text | Built-in models process text locally. A remote service may receive transcripts, context, templates and questions. |
+| Topic memory | Local rules suggest entries. Remote AI extraction and briefings require confirmation each time. New minutes exclude prior memories unless you select up to six for that run. JSON exports are unencrypted, not full backups. |
 | Samples | Files are parsed locally. Extraction and trials use the selected model. Editing extracted text does not redact a retained PDF. |
 | Live review | With permission, a remote model may receive finalized segments, speakers, previous notes and glossary entries, without audio. |
 | Voice features | CAM++ groups voices on your PC even when a cloud service receives audio for transcription. |
