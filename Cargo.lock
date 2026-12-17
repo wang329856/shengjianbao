@@ -5533,7 +5533,7 @@ dependencies = [
 
 [[package]]
 name = "shengjian"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "anyhow",
  "async-trait",

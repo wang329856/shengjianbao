@@ -137,13 +137,20 @@ async fn import_minutes_without_transcripts() {
     let id = &ids[0];
     let meeting = MeetingsRepository::get_meeting(&pool,id).await.unwrap().unwrap();
     assert!(meeting.transcripts.is_empty());
+    let imported = load_meeting_summary(&pool, id.clone()).await.unwrap();
+    assert_eq!(imported.status, "completed");
+    assert_eq!(imported.data.unwrap()["markdown"], note("project").markdown);
     assert_eq!(sqlx::query_scalar::<_, String>("SELECT topic FROM meeting_topics WHERE meeting=?").bind(id).fetch_one(&pool).await.unwrap(),"project");
     assert_eq!(TranscriptsRepository::search_transcripts(&pool,"试运行").await.unwrap().len(),1);
     let updated = serde_json::json!({"markdown":"新标题内容"});
     assert!(SummaryProcessesRepository::update_meeting_summary(&pool,id,&updated).await.unwrap());
+    let reopened = load_meeting_summary(&pool, id.clone()).await.unwrap();
+    assert_eq!(reopened.status, "completed");
+    assert_eq!(reopened.data.as_ref(), Some(&updated));
     assert!(TranscriptsRepository::search_transcripts(&pool,"试运行").await.unwrap().is_empty());
     assert_eq!(TranscriptsRepository::search_transcripts(&pool,"新标题").await.unwrap().len(),1);
     assert!(MeetingsRepository::delete_meeting(&pool,id).await.unwrap());
+    assert_eq!(load_meeting_summary(&pool, id.clone()).await.unwrap().status, "idle");
     assert!(TranscriptsRepository::search_transcripts(&pool,"新标题").await.unwrap().is_empty());
 }
 
@@ -432,9 +439,14 @@ pub async fn api_get_summary<R: Runtime>(
         "api_get_summary (native) called for meeting_id: {}",
         meeting_id
     );
-    let pool = state.db_manager.pool();
+    load_meeting_summary(state.db_manager.pool(), meeting_id).await
+}
 
-    match SummaryProcessesRepository::get_summary_data_for_meeting(pool, &meeting_id).await {
+async fn load_meeting_summary(
+    pool: &sqlx::SqlitePool,
+    meeting_id: String,
+) -> Result<SummaryResponse, String> {
+    match SummaryProcessesRepository::get_summary_data(pool, &meeting_id).await {
         Ok(Some(process)) => {
             let mut status = process.status.to_lowercase();
             let mut error = process.error;

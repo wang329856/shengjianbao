@@ -49,6 +49,7 @@ export function FreeTemplateEditor({draft,close,refresh}:{draft:TemplateDraft;cl
   const [dirty,mark]=useState(false);
   const active=useRef(true);
   const lock=useRef(false);
+  const filePicker = useRef<HTMLInputElement>(null);
   const model=`${modelConfig.provider}:${modelConfig.model}`;
   const native=['openai','claude'].includes(modelConfig.provider.toLowerCase());
   const includePdf=mode==='reference' && attach && !!pdf;
@@ -69,13 +70,26 @@ export function FreeTemplateEditor({draft,close,refresh}:{draft:TemplateDraft;cl
   }
   async function loadFiles(files:File[]) {
     if (!files.length) return;
-    if (files.length>3 || (mode!=='extract' && files.length>1)) throw Error('提炼支持最多三份样例，其他模式一次选择一份');
+    if (mode === 'extract') {
+      const remaining = 3 - samples.length;
+      if (files.length > remaining) {
+        throw Error(`最多 3 份样例，还可添加 ${remaining} 份。请重新选择文件。`);
+      }
+    } else if (files.length > 1) {
+      throw Error('当前模式一次只能选择一份文件');
+    }
     const parsed:Sample[]=[];
     for (const file of files) parsed.push(await readSample(file));
+    if (mode === 'extract') {
+      setSamples(current => [...current, ...parsed.map(({name, text}) => ({name, text}))]);
+      setName(current => current || parsed[0].name.replace(/\.[^.]+$/, ''));
+      mark(true);
+      return;
+    }
     if (body && !window.confirm('用新文件替换编辑区内容？')) return;
     const first=parsed[0];
     setName(current=>current||first.name.replace(/\.[^.]+$/,''));
-    setSamples(parsed);setBody(mode==='extract'?'':first.text);setPdf(first.pdf);setAttach(false);mark(true);setPreview(false);
+    setSamples(parsed);setBody(first.text);setPdf(first.pdf);setAttach(false);mark(true);setPreview(false);
   }
   async function loadMeeting(id:string) {
     const parts:string[]=[];
@@ -146,11 +160,33 @@ export function FreeTemplateEditor({draft,close,refresh}:{draft:TemplateDraft;cl
         if ((body || samples.length) && !window.confirm('切换模式会清空正文和样例，继续吗？'))return;
         setBody('');setSamples([]);setPdf(undefined);setAttach(false);setMode(value);setPreview(false);mark(true);
       }}>{{extract:'AI 提炼',reference:'直接参考',write:'自由编写'}[value]}</Button>)}</div>
-      <label className="block text-xs text-muted-foreground">{mode==='extract'?'选择 1–3 份样例，或只填写需求让 AI 创建。仅发送可预览的样例文字。':mode==='reference'?'保留样例，生成时按其格式撰写。请先删除敏感内容。':'可直接写规则、表格和章节，不限结构。不要在模板中保留旧事实。'}
-        <input key={mode} className="mt-2 block w-full" type="file" accept=".docx,.pdf,.md,.markdown,.txt" multiple={mode==='extract'} onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value='';void work('正在本地解析',()=>loadFiles(files));}}/>
-        DOCX、PDF、MD、TXT · 每份最多 6 MiB / 32000 字，PDF 最多 60 页</label>
-      {mode==='extract' && <>{samples.map((sample,index)=><details key={index}><summary className="cursor-pointer break-all">核对或删改 · {sample.name} · {sample.text.length} 字</summary>
-        <textarea aria-label={`样例 ${index+1}`} className={field} rows={6} value={sample.text} onChange={event=>setSamples(samples.map((entry,position)=>position===index?{...entry,text:event.target.value}:entry))}/></details>)}
+      <div className="space-y-2 text-xs text-muted-foreground">
+        <p>{mode==='extract'?'可一次多选或分次添加 1–3 份样例，也可只填写需求。仅发送下方可核对的文字。':mode==='reference'?'保留样例，生成时按其格式撰写。请先删除敏感内容。':'可直接写规则、表格和章节，不限结构。不要在模板中保留旧事实。'}</p>
+        <input ref={filePicker} key={mode} className={mode==='extract'?'hidden':'block w-full'}
+          type="file" aria-label="选择模板文件" accept=".docx,.pdf,.md,.markdown,.txt" multiple={mode==='extract'}
+          onChange={event=>{
+            const files=Array.from(event.target.files??[]);
+            event.target.value='';
+            void work('正在本地解析',()=>loadFiles(files));
+          }}/>
+        {mode==='extract' && <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" size="sm" variant="outline" disabled={samples.length===3} onClick={()=>filePicker.current?.click()}>
+            {samples.length===3?'已选满':samples.length?'继续添加样例':'添加样例'}
+          </Button>
+          <span aria-live="polite">已选 {samples.length} / 3 份 · 共 {analysis.size} 字</span>
+        </div>}
+        <p>DOCX、PDF、MD、TXT · 每份最多 6 MiB / 32000 字，PDF 最多 60 页</p>
+      </div>
+      {mode==='extract' && <>{samples.map((sample,index)=><div key={index} className="flex items-start gap-2 rounded-lg border p-2">
+        <details className="min-w-0 flex-1"><summary className="cursor-pointer break-all py-1">核对或删改 · {sample.name} · {sample.text.length} 字</summary>
+          <textarea aria-label={`样例 ${index+1}`} className={field} rows={6} value={sample.text} onChange={event=>setSamples(samples.map((entry,position)=>position===index?{...entry,text:event.target.value}:entry))}/>
+        </details>
+        <button type="button" className="shrink-0 px-2 py-1 text-xs text-destructive" aria-label={`移除样例 ${index+1} ${sample.name}`} onClick={()=>{
+          setSamples(current=>current.filter((_,position)=>position!==index));
+          setError('');
+          mark(true);
+        }}>移除</button>
+      </div>)}
         <textarea className={field} rows={2} placeholder="描述需求，例如：公文语气，保留编号，任务按责任单位列表" value={requirements} onChange={event=>setRequirements(event.target.value)}/>
         <details className="rounded-lg border px-3 py-2"><summary className="cursor-pointer">提炼偏好 · {styles[style]}</summary>
           <select className={`${field} mt-2`} aria-label="提炼模式" value={style} onChange={event=>setStyle(event.target.value as Style)}>

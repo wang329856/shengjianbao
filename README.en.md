@@ -13,12 +13,12 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.0/Shengjian_0.16.0_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/Shengjian_0.16.1_x64-setup.exe"><strong>↓ Download for Windows x64</strong></a>
   · <a href="#your-first-meeting">Quick start</a> · <a href="docs/中文使用指南.md">Guide (中文)</a> · <a href="README.md">简体中文</a><br>
-  <sub>v0.16.0 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.0">Release notes and checksums</a></sub>
+  <sub>v0.16.1 · About 263 MiB · No Windows publisher signature · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1">Release notes and checksums</a></sub>
 </p>
 
-> **v0.16.0 · Pick up where the last meeting ended.** [Import past minutes and track follow-ups](#what-still-needs-doing). On v0.15.0, use 关于生煎包 → 检查更新.
+> **v0.16.1 · Edit imported minutes and add template examples in stages.** Reopen existing notes without importing them again. Add up to three examples without losing edits or the template draft. [Release notes](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1)
 
 ![A weekend market team records a conversation, corrects a sentence, checks a deadline and asks the assistant a question](docs/demo/overview.gif)
 
@@ -48,7 +48,7 @@ Open 设置 → 模板中心. No samples? Describe what you need: **“Start wit
 
 | What you need | Where to start |
 | :--- | :--- |
-| A reusable format | **AI 提炼** · Import 1–3 sanitized DOCX, PDF, Markdown or TXT examples. Choose smart, concise, detailed or format-only extraction. Revise in plain language or return to the previous draft. |
+| A reusable format | **AI 提炼** · Add 1–3 sanitized DOCX, PDF, Markdown or TXT examples together or one at a time. Choose smart, concise, detailed or format-only extraction. Revise in plain language or return to the previous draft. |
 | One reference document | **直接参考** · Save a sample and confirm before generation. If you keep the original PDF, the OpenAI or Claude endpoint also receives the entire file. |
 | Your own headings and tables | **自由编写** · Write Markdown, preview it and try it on a saved meeting. A manual selection takes priority over topic and global defaults. |
 
@@ -110,10 +110,10 @@ Install manually from v0.11.4 or earlier. Then use 关于生煎包 → 检查更
 The update signature is not a Windows Authenticode signature. Windows may show an unknown publisher. For manual installation download the `.exe`; you do not need to open the `.sig`. In PowerShell, from your download folder, run:
 
 ```powershell
-Get-FileHash .\Shengjian_0.16.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.16.1_x64-setup.exe -Algorithm SHA256
 ```
 
-Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.0/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
+Compare the result with [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/SHA256SUMS.txt), ignoring case. If they differ, do not run the installer. A matching hash checks file contents but cannot authenticate the publisher.
 
 </details>
 

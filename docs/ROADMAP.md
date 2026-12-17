@@ -4,7 +4,7 @@
 
 ## 已发布
 
-以 [v0.16.0](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.0) 为准。
+以 [v0.16.1](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1) 为准。
 
 - **录制与导入**　可同时采集麦克风与电脑声音，也可以导入已有音频。
 - **转写与校对**　支持本地和联网转写、CAM++ 说话人分组、原文搜索、回听、修改和重新转写。
@@ -13,6 +13,10 @@
 - **专题与词表**　两级专题支持批量归类、模板和词库，百炼实时热词按次授权。
 - **回听与精校**　显示模型置信度或未评分标记。优化转写时可同时精校说话人，支持撤销最近一次优化。
 - **应用更新**　在「关于生煎包」检查 GitHub 稳定版，安装前验证文件大小、摘要和 Ed25519 签名。
+
+## v0.16.1 · 历史纪要编辑与模板样例追加
+
+没有录音或转写的历史纪要也能打开、修改并保存。模板中心的 AI 提炼支持分次添加最多 3 份样例，保留已校订的文字和草稿。
 
 ## v0.16.0 · 专题记忆、会前回顾与任务跟进
 
@@ -59,9 +63,11 @@
 
 ## English
 
-**Shipped through v0.16.0** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
+**Shipped through v0.16.1** — Record or import audio, transcribe locally or online, group voices with CAM++, replay segments and create minutes. Organize meetings by topic, approve Bailian terms per session, review confidence markers and undo the latest transcription rerun. Windows protects saved API keys with current-user DPAPI. In-app updates verify signed downloads.
 
-**New in v0.16.0** — Import past minutes without audio. Confirm topic memories against source notes, review a briefing before recording and follow up on tasks across topics. New minutes exclude past memories by default.
+**Fixed in v0.16.1** — Reopen and edit imported minutes without a transcript. Add template examples in stages while keeping edits and the draft.
+
+**In v0.16.0** — Import past minutes without audio. Confirm topic memories against source notes, review a briefing before recording and follow up on tasks across topics. New minutes exclude past memories by default.
 
 **In v0.15.0** — Import DOCX, PDF, Markdown or text. Generate an editable template from examples, use a direct reference, or write Markdown from scratch. Trial runs do not overwrite saved minutes. Preview meeting, topic and global terms before recording. Opt in separately for Bailian hotwords and incremental drafts and review.
 

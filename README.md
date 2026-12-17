@@ -13,12 +13,12 @@
   <a href="https://github.com/wang329856/shengjianbao"><img src="https://img.shields.io/github/stars/wang329856/shengjianbao?color=e8ad42" alt="GitHub Stars"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.0/Shengjian_0.16.0_x64-setup.exe"><strong>↓ 下载 Windows x64 安装包</strong></a>
+  <a href="https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/Shengjian_0.16.1_x64-setup.exe"><strong>↓ 下载 Windows x64 安装包</strong></a>
   · <a href="#第一次使用">快速上手</a> · <a href="docs/中文使用指南.md">使用指南</a> · <a href="README.en.md">English</a><br>
-  <sub>v0.16.0 · 约 263 MiB · 无 Windows 发布者签名 · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.0">版本说明与校验文件</a></sub>
+  <sub>v0.16.1 · 约 263 MiB · 无 Windows 发布者签名 · <a href="https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1">版本说明与校验文件</a></sub>
 </p>
 
-> **v0.16.0 · 上周定了什么，这周该跟进谁？** [导入旧纪要，建立专题记忆](#上周的事这周怎么跟进)，下次开会前就能看到决议和未完成的任务。已有 v0.15.0？打开「关于生煎包 → 检查更新」。
+> **v0.16.1 · 修复历史纪要编辑和模板样例追加。** 已导入的笔记可直接打开编辑，无需重新导入。AI 提炼可分次添加最多 3 份样例，保留已修改的文字和草稿。[查看修复说明](https://github.com/wang329856/shengjianbao/releases/tag/v0.16.1)
 
 ![周末市集碰头会演示，从开始录音、修改转写，到核对交稿时间并向小包记提问](docs/demo/overview.gif)
 
@@ -48,7 +48,7 @@
 
 | 你的需求 | 选这个方式 |
 | :--- | :--- |
-| 以后每周都用同一套格式 | **AI 提炼**：导入 1–3 份脱敏的 DOCX、PDF、MD 或 TXT，选智能、精简、深度或仅格式。可以继续用自然语言改稿，也能切回上一稿。 |
+| 以后每周都用同一套格式 | **AI 提炼**：一次多选或分次添加 1–3 份脱敏的 DOCX、PDF、MD 或 TXT，选智能、精简、深度或仅格式。可以继续用自然语言改稿，也能切回上一稿。 |
 | 只想参照一份现有文件 | **直接参考**：保存样例，生成前单独确认。保留 PDF 原件时，OpenAI 或 Claude 接口还会收到完整文件。 |
 | 已有明确的栏目和表格 | **自由编写**：编辑 Markdown，预览排版，用已有会议试写。保存后可设为专题或全局默认，手动选择优先。 |
 
@@ -110,10 +110,10 @@ v0.11.4 及更早版本请手动安装。新版在「关于生煎包 → 检查�
 本版没有 Windows Authenticode 发布者签名，系统可能显示未知发布者。手动下载时只需 `.exe`，不必打开 `.sig`。在下载目录打开 PowerShell 运行：
 
 ```powershell
-Get-FileHash .\Shengjian_0.16.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Shengjian_0.16.1_x64-setup.exe -Algorithm SHA256
 ```
 
-与同版本的 [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.0/SHA256SUMS.txt) 逐字比对，大小写不限。不一致时请勿运行。哈希可核对文件内容，不能验证发布者身份。
+与同版本的 [SHA256SUMS.txt](https://github.com/wang329856/shengjianbao/releases/download/v0.16.1/SHA256SUMS.txt) 逐字比对，大小写不限。不一致时请勿运行。哈希可核对文件内容，不能验证发布者身份。
 
 </details>
 
